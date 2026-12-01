@@ -17,13 +17,13 @@ Replace passwords with SMS codes, automate WooCommerce order updates, and verify
 
 Setup guide and use cases: [kwtsms.com/integrations/wordpress.html](https://www.kwtsms.com/integrations/wordpress.html)
 
-> Don't have a kwtSMS account? [Sign up at kwtsms.com →](https://www.kwtsms.com/signup)
+> Don't have a kwtSMS account? [Sign up at kwtsms.com →](https://www.kwtsms.com/cportal/signup/?utm_source=wordpress&utm_medium=readme&utm_campaign=integrations)
 
 ---
 
 ## About kwtSMS
 
-kwtSMS is a Kuwaiti SMS gateway trusted by top businesses to deliver messages anywhere in the world, with private Sender ID, free API testing, non-expiring credits, and competitive flat-rate pricing. Secure, simple to integrate, built to last. Open a free account in under 1 minute, no paperwork or payment required. [Get started →](https://www.kwtsms.com/signup/)
+kwtSMS is a Kuwaiti SMS gateway trusted by top businesses to deliver messages anywhere in the world, with private Sender ID, free API testing, non-expiring credits, and competitive flat-rate pricing. Secure, simple to integrate, built to last. Open a free account in under 1 minute, no paperwork or payment required. [Get started →](https://www.kwtsms.com/cportal/signup/?utm_source=wordpress&utm_medium=readme&utm_campaign=integrations)
 
 ---
 
@@ -33,7 +33,7 @@ kwtSMS is a Kuwaiti SMS gateway trusted by top businesses to deliver messages an
 |---|---|
 | WordPress | 6.0 or later |
 | PHP | 7.4 or later (8.x recommended) |
-| kwtSMS account | [Sign up free](https://www.kwtsms.com/signup) |
+| kwtSMS account | [Sign up free](https://www.kwtsms.com/cportal/signup/?utm_source=wordpress&utm_medium=readme&utm_campaign=integrations) |
 | WooCommerce | Optional |
 | Contact Form 7 / WPForms / Ninja Forms | Optional |
 
@@ -203,7 +203,7 @@ Requests to kwtSMS carry the integration name and version (no personal data) so 
 
 **1. Do I need a kwtSMS account?**
 
-Yes. Sign up free at [kwtsms.com](https://www.kwtsms.com/signup). API credentials (username and password, not your login mobile) are entered in kwtSMS > Gateway.
+Yes. Sign up free at [kwtsms.com](https://www.kwtsms.com/cportal/signup/?utm_source=wordpress&utm_medium=readme&utm_campaign=integrations). API credentials (username and password, not your login mobile) are entered in kwtSMS > Gateway.
 
 **2. What is the difference between Test Mode and Live Mode?**
 
