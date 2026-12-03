@@ -70,15 +70,19 @@ This plugin connects to the following external services:
 
 **1. kwtSMS API** (required): sends all SMS messages. [kwtsms.com](https://www.kwtsms.com) | [Terms](https://www.kwtsms.com/policy.html) | [Privacy](https://www.kwtsms.com/privacy.html)
 
-Requests to kwtSMS carry the integration name and version (no personal data) so kwtSMS can see which integrations are in use.
+* Endpoint: https://www.kwtsms.com/API/
+* Sent on every SMS (login code, password reset, notifications, admin alerts, test send): your kwtSMS API username and password, the Sender ID, the recipient phone numbers and the message text.
+* Sent when an administrator logs in to the gateway or saves its settings: the API username and password, to read the balance, Sender IDs and country coverage.
+* Nothing is sent to kwtSMS before an administrator enters API credentials.
+* Requests carry the integration name and version (no personal data) so kwtSMS can see which integrations are in use.
 
-**2. ipapi.co** (optional): detects visitor country for dial-code pre-selection. [ipapi.co](https://ipapi.co) | [Terms](https://ipapi.co/terms/) | [Privacy](https://ipapi.co/privacy/)
+**2. ipapi.co** (only on the passwordless login page): pre-selects the visitor's country code. Sent: the visitor's IP address, once per IP per day (the result is cached). [ipapi.co](https://ipapi.co) | [Terms](https://ipapi.co/terms/) | [Privacy](https://ipapi.co/privacy/)
 
-**3. IPHub** (optional): proxy/VPN detection on OTP requests. [iphub.info](https://iphub.info) | [Terms](https://iphub.info/legal/terms) | [Privacy](https://iphub.info/legal/privacy)
+**3. IPHub** (optional, off by default): proxy and VPN detection on OTP requests. Sent, only when enabled with your IPHub key: the visitor's IP address and your IPHub API key. [iphub.info](https://iphub.info) | [Terms](https://iphub.info/legal/terms) | [Privacy](https://iphub.info/legal/privacy)
 
-**4. Google reCAPTCHA v3** (optional): bot protection on OTP forms. [google.com/recaptcha](https://www.google.com/recaptcha/) | [Terms](https://policies.google.com/terms) | [Privacy](https://policies.google.com/privacy)
+**4. Google reCAPTCHA v3** (optional, off by default): bot protection on OTP forms. When enabled, the visitor's browser loads Google's script, and on submit the site sends Google your secret key and the visitor's reCAPTCHA token. [google.com/recaptcha](https://www.google.com/recaptcha/) | [Terms](https://policies.google.com/terms) | [Privacy](https://policies.google.com/privacy)
 
-**5. Cloudflare Turnstile** (optional): alternative bot protection. [cloudflare.com/turnstile](https://www.cloudflare.com/products/turnstile/) | [Terms](https://www.cloudflare.com/terms/) | [Privacy](https://www.cloudflare.com/privacypolicy/)
+**5. Cloudflare Turnstile** (optional, off by default): alternative bot protection. When enabled, the visitor's browser loads Cloudflare's script, and on submit the site sends Cloudflare your secret key and the visitor's Turnstile token. [cloudflare.com/turnstile](https://www.cloudflare.com/products/turnstile/) | [Terms](https://www.cloudflare.com/terms/) | [Privacy](https://www.cloudflare.com/privacypolicy/)
 
 = Admin =
 
