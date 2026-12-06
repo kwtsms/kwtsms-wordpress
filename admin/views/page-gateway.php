@@ -10,6 +10,7 @@
  * @package KwtSMS_OTP
  */
 
+// 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
 defined( 'ABSPATH' ) || exit;
 
 // phpcs:ignore Squiz.PHP.CommentedOutCode.Found -- @var KwtSMS_Admin $this, injected by admin controller.
@@ -67,7 +68,7 @@ $kwtsms__api_codes = array( 'OK', 'ERROR', 'ERR', 'FAIL', 'FAILED', 'NULL', 'NON
 		<?php if ( ! $kwtsms_credentials_verified ) : ?>
 		<div class="kwtsms-api-status is-info kwtsms-signup-note">
 			<?php esc_html_e( "Don't have a kwtSMS account?", 'kwtsms' ); ?>
-			<a href="https://www.kwtsms.com/signup" target="_blank" rel="noopener" style="color:#46b450;font-weight:600;">
+			<a href="https://www.kwtsms.com/signup" target="_blank" rel="noopener" style="color:var(--kwtsms-ok-2,#46b450);font-weight:600;">
 				<?php esc_html_e( 'Sign up for free ', 'kwtsms' ); ?>
 			</a>
 		</div>
@@ -88,7 +89,7 @@ $kwtsms__api_codes = array( 'OK', 'ERROR', 'ERR', 'FAIL', 'FAILED', 'NULL', 'NON
 						value="<?php echo esc_attr( $kwtsms_gateway['api_username'] ); ?>"
 						class="regular-text" autocomplete="off" />
 					<p class="description"><?php esc_html_e( 'Your kwtSMS API username, found in your kwtSMS account under API Settings, not your login mobile.', 'kwtsms' ); ?></p>
-					<p class="description" id="kwtsms-username-warning" style="color:#dc3232;display:none;"></p>
+					<p class="description" id="kwtsms-username-warning" style="color:var(--kwtsms-danger,#dc3232);display:none;"></p>
 				</td>
 			</tr>
 
@@ -119,7 +120,7 @@ $kwtsms__api_codes = array( 'OK', 'ERROR', 'ERR', 'FAIL', 'FAILED', 'NULL', 'NON
 								<?php esc_html_e( 'Logout', 'kwtsms' ); ?>
 							</button>
 							<span id="kwtsms-login-status" style="font-size:13px;font-weight:600;" aria-live="polite">
-								<span style="color:#46b450;">&#x2713; 
+								<span style="color:var(--kwtsms-ok-2,#46b450);">&#x2713; 
 								<?php
 								/* translators: %s: API username */
 								printf( esc_html__( 'Connected as %s', 'kwtsms' ), esc_html( $kwtsms_gateway['api_username'] ) );
@@ -195,7 +196,7 @@ $kwtsms__api_codes = array( 'OK', 'ERROR', 'ERR', 'FAIL', 'FAILED', 'NULL', 'NON
 		</div><!-- /.kwtsms-settings-card -->
 
 		<!-- ===== Test Mode ===== -->
-		<div class="kwtsms-settings-card" style="border-left: 4px solid <?php echo $kwtsms_test_mode ? '#d63638' : '#00a32a'; ?>;">
+		<div class="kwtsms-settings-card" style="border-left: 4px solid <?php echo $kwtsms_test_mode ? 'var(--kwtsms-danger-2,#d63638)' : 'var(--kwtsms-ok,#00a32a)'; ?>;">
 		<div class="kwtsms-settings-card-header">
 			<h3><span class="dashicons dashicons-flag"></span> <?php esc_html_e( 'Test Mode', 'kwtsms' ); ?></h3>
 		</div>
@@ -216,7 +217,7 @@ $kwtsms__api_codes = array( 'OK', 'ERROR', 'ERR', 'FAIL', 'FAILED', 'NULL', 'NON
 						?>
 					</label>
 					<?php if ( $kwtsms_test_mode ) : ?>
-					<p class="description" style="color:#d63638;font-weight:600;">
+					<p class="description" style="color:var(--kwtsms-danger-2,#d63638);font-weight:600;">
 						<?php esc_html_e( 'Test Mode is ON. SMS will be queued but NOT delivered to phones.', 'kwtsms' ); ?>
 					</p>
 					<?php endif; ?>
@@ -331,11 +332,11 @@ $kwtsms__api_codes = array( 'OK', 'ERROR', 'ERR', 'FAIL', 'FAILED', 'NULL', 'NON
 						class="regular-text" placeholder="<?php esc_attr_e( 'e.g. 96512345678', 'kwtsms' ); ?>" />
 					<p class="description"><?php esc_html_e( 'Enter the full number with country code. e.g. Kuwait: 965 + 8 digits = 96512345678 (11 digits total).', 'kwtsms' ); ?></p>
 					<?php if ( $kwtsms_test_mode ) : ?>
-					<p class="description" style="color:#dc3232;font-weight:700;">
+					<p class="description" style="color:var(--kwtsms-danger,#dc3232);font-weight:700;">
 						<?php esc_html_e( '⚠ Test Mode is ON. The SMS will be queued but will NOT be delivered to your phone.', 'kwtsms' ); ?>
 					</p>
 					<?php else : ?>
-					<p class="description" style="color:#2a7a2f;font-weight:600;">
+					<p class="description" style="color:var(--kwtsms-ok-text,#2a7a2f);font-weight:600;">
 						<?php esc_html_e( 'Test Mode is currently OFF. The SMS will be delivered to the phone number above. SMS credits will be consumed.', 'kwtsms' ); ?>
 					</p>
 					<?php endif; ?>

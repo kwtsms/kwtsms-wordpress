@@ -12,6 +12,7 @@
  * @package KwtSMS_OTP
  */
 
+// 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
 defined( 'ABSPATH' ) || exit;
 
 // phpcs:ignore Squiz.PHP.CommentedOutCode.Found -- @var KwtSMS_Admin $this, injected by admin controller.
@@ -85,12 +86,12 @@ function kwtsms_logs_tab_url( $tab, $extra = array() ) {
  */
 function kwtsms_attempt_result_label( $result ) {
 	$labels = array(
-		'success'      => '<span style="color:#46b450;">' . esc_html__( 'Success', 'kwtsms' ) . '</span>',
-		'wrong_code'   => '<span style="color:#f0ad4e;">' . esc_html__( 'Wrong code', 'kwtsms' ) . '</span>',
-		'expired'      => '<span style="color:#888;">' . esc_html__( 'Expired', 'kwtsms' ) . '</span>',
-		'locked'       => '<span style="color:#dc3232;">' . esc_html__( 'Locked (max attempts)', 'kwtsms' ) . '</span>',
-		'rate_limited' => '<span style="color:#dc3232;">' . esc_html__( 'Rate limited', 'kwtsms' ) . '</span>',
-		'brute_force'  => '<span style="color:#dc3232;font-weight:bold;">' . esc_html__( '⚠ Brute force', 'kwtsms' ) . '</span>',
+		'success'      => '<span style="color:var(--kwtsms-ok-2,#46b450);">' . esc_html__( 'Success', 'kwtsms' ) . '</span>',
+		'wrong_code'   => '<span style="color:var(--kwtsms-warn,#f0ad4e);">' . esc_html__( 'Wrong code', 'kwtsms' ) . '</span>',
+		'expired'      => '<span style="color:var(--kwtsms-text-muted-2,#888);">' . esc_html__( 'Expired', 'kwtsms' ) . '</span>',
+		'locked'       => '<span style="color:var(--kwtsms-danger,#dc3232);">' . esc_html__( 'Locked (max attempts)', 'kwtsms' ) . '</span>',
+		'rate_limited' => '<span style="color:var(--kwtsms-danger,#dc3232);">' . esc_html__( 'Rate limited', 'kwtsms' ) . '</span>',
+		'brute_force'  => '<span style="color:var(--kwtsms-danger,#dc3232);font-weight:bold;">' . esc_html__( '⚠ Brute force', 'kwtsms' ) . '</span>',
 	);
 	return $labels[ $result ] ?? esc_html( $result );
 }
@@ -150,7 +151,7 @@ function kwtsms_attempt_result_label( $result ) {
 			⬇ <?php esc_html_e( 'Export CSV', 'kwtsms' ); ?>
 		</a>
 
-		<span style="color:#888;font-size:13px;">
+		<span style="color:var(--kwtsms-text-muted-2,#888);font-size:13px;">
 			<?php
 			printf(
 				/* translators: %d total entries */
@@ -187,7 +188,7 @@ function kwtsms_attempt_result_label( $result ) {
 				<td style="max-width:400px;word-break:break-word;"><?php echo esc_html( $kwtsms_entry['message'] ?? '' ); ?></td>
 				<td><?php echo esc_html( $kwtsms_entry['phone'] ?? '' ); ?></td>
 				<td><?php echo esc_html( $kwtsms_entry['type'] ?? '' ); ?></td>
-				<td style="color:<?php echo 'sent' === ( $kwtsms_entry['status'] ?? '' ) ? '#46b450' : '#dc3232'; ?>;">
+				<td style="color:<?php echo 'sent' === ( $kwtsms_entry['status'] ?? '' ) ? 'var(--kwtsms-ok-2,#46b450)' : 'var(--kwtsms-danger,#dc3232)'; ?>;">
 					<?php echo 'sent' === ( $kwtsms_entry['status'] ?? '' ) ? esc_html__( 'Sent', 'kwtsms' ) : esc_html__( 'Failed', 'kwtsms' ); ?>
 				</td>
 				<td>
@@ -199,11 +200,11 @@ function kwtsms_attempt_result_label( $result ) {
 						$kwtsms_gr_msg  = $kwtsms_gr['message'] ?? '';
 						if ( $kwtsms_gr_ok ) {
 							$kwtsms_gr_label = __( 'OK', 'kwtsms' );
-							$kwtsms_gr_color = '#46b450';
+							$kwtsms_gr_color = 'var(--kwtsms-ok-2,#46b450)';
 						} else {
 							$kwtsms_parts    = array_filter( array( $kwtsms_gr_code, $kwtsms_gr_msg ) );
 							$kwtsms_gr_label = $kwtsms_parts ? implode( ': ', $kwtsms_parts ) : __( 'Error', 'kwtsms' );
-							$kwtsms_gr_color = '#dc3232';
+							$kwtsms_gr_color = 'var(--kwtsms-danger,#dc3232)';
 						}
 						printf( '<span style="color:%s;">%s</span>', esc_attr( $kwtsms_gr_color ), esc_html( $kwtsms_gr_label ) );
 					endif;
@@ -312,7 +313,7 @@ function kwtsms_attempt_result_label( $result ) {
 		&#128465; <?php esc_html_e( 'Clear Log', 'kwtsms' ); ?>
 	</a>
 
-		<span style="color:#888;font-size:13px;">
+		<span style="color:var(--kwtsms-text-muted-2,#888);font-size:13px;">
 			<?php
 			printf(
 				/* translators: %d: number of log lines */
@@ -321,7 +322,7 @@ function kwtsms_attempt_result_label( $result ) {
 			);
 			?>
 		</span>
-		<span style="color:#888;font-size:13px;margin-left:auto;">
+		<span style="color:var(--kwtsms-text-muted-2,#888);font-size:13px;margin-left:auto;">
 		<?php
 			// Show the full normalized path for clarity.
 			$kwtsms_debug_log_display = wp_normalize_path( $kwtsms_debug_log_path );

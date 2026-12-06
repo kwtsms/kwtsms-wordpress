@@ -15,6 +15,7 @@
  * @package KwtSMS_OTP
  */
 
+// 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -1648,18 +1649,18 @@ class KwtSMS_Admin {
 		?>
 		<div style="padding:4px 0;">
 			<?php if ( $test_mode ) : ?>
-			<p style="background:#fff3cd;border-left:3px solid #FFA200;padding:6px 10px;margin:0 0 10px;">
+			<p style="background:var(--kwtsms-note-bg,#fff3cd);border-left:3px solid var(--kwtsms-brand,#FFA200);padding:6px 10px;margin:0 0 10px;">
 				<?php esc_html_e( 'Test mode is active.', 'kwtsms' ); ?>
 			</p>
 			<?php endif; ?>
 
 			<?php if ( $connected && null !== $balance_avail ) : ?>
 			<p style="margin:0 0 10px;">
-				<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#46b450;margin-right:5px;vertical-align:middle;"></span>
+				<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--kwtsms-ok-2,#46b450);margin-right:5px;vertical-align:middle;"></span>
 				<strong><?php esc_html_e( 'Balance:', 'kwtsms' ); ?></strong>
 				<?php echo esc_html( number_format( (float) $balance_avail, 1 ) ); ?>&nbsp;<?php esc_html_e( 'credits', 'kwtsms' ); ?>
 				<?php if ( $balance_updated > 0 ) : ?>
-				<span style="color:#999;font-size:11px;">, <?php echo esc_html( sprintf( /* translators: %s: time elapsed since balance was last fetched */ __( 'updated %s ago', 'kwtsms' ), human_time_diff( $balance_updated ) ) ); ?></span>
+				<span style="color:var(--kwtsms-text-faint,#999);font-size:11px;">, <?php echo esc_html( sprintf( /* translators: %s: time elapsed since balance was last fetched */ __( 'updated %s ago', 'kwtsms' ), human_time_diff( $balance_updated ) ) ); ?></span>
 				<?php endif; ?>
 			</p>
 			<?php endif; ?>
@@ -1668,7 +1669,7 @@ class KwtSMS_Admin {
 				<strong><?php esc_html_e( 'OTPs sent today:', 'kwtsms' ); ?></strong>
 				<?php echo (int) $today_count; ?>
 				<?php if ( $failed_count > 0 ) : ?>
-				<span style="color:#dc3232;">(<?php echo (int) $failed_count; ?> <?php esc_html_e( 'failed', 'kwtsms' ); ?>)</span>
+				<span style="color:var(--kwtsms-danger,#dc3232);">(<?php echo (int) $failed_count; ?> <?php esc_html_e( 'failed', 'kwtsms' ); ?>)</span>
 				<?php endif; ?>
 			</p>
 
@@ -1676,10 +1677,10 @@ class KwtSMS_Admin {
 			<table style="width:100%;font-size:12px;border-collapse:collapse;">
 				<thead>
 					<tr>
-						<th style="text-align:left;padding:2px 4px;border-bottom:1px solid #ddd;"><?php esc_html_e( 'Time', 'kwtsms' ); ?></th>
-						<th style="text-align:left;padding:2px 4px;border-bottom:1px solid #ddd;"><?php esc_html_e( 'Phone', 'kwtsms' ); ?></th>
-						<th style="text-align:left;padding:2px 4px;border-bottom:1px solid #ddd;"><?php esc_html_e( 'Sender ID', 'kwtsms' ); ?></th>
-						<th style="text-align:left;padding:2px 4px;border-bottom:1px solid #ddd;"><?php esc_html_e( 'Status', 'kwtsms' ); ?></th>
+						<th style="text-align:left;padding:2px 4px;border-bottom:1px solid var(--kwtsms-border,#ddd);"><?php esc_html_e( 'Time', 'kwtsms' ); ?></th>
+						<th style="text-align:left;padding:2px 4px;border-bottom:1px solid var(--kwtsms-border,#ddd);"><?php esc_html_e( 'Phone', 'kwtsms' ); ?></th>
+						<th style="text-align:left;padding:2px 4px;border-bottom:1px solid var(--kwtsms-border,#ddd);"><?php esc_html_e( 'Sender ID', 'kwtsms' ); ?></th>
+						<th style="text-align:left;padding:2px 4px;border-bottom:1px solid var(--kwtsms-border,#ddd);"><?php esc_html_e( 'Status', 'kwtsms' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -1688,7 +1689,7 @@ class KwtSMS_Admin {
 						<td style="padding:2px 4px;"><?php echo esc_html( date_i18n( get_option( 'time_format' ), $entry['time'] ?? 0 ) ); ?></td>
 						<td style="padding:2px 4px;"><?php echo esc_html( $entry['phone'] ?? '' ); ?></td>
 						<td style="padding:2px 4px;"><?php echo esc_html( $entry['sender_id'] ?? '' ); ?></td>
-						<td style="padding:2px 4px;color:<?php echo 'sent' === ( $entry['status'] ?? '' ) ? '#46b450' : '#dc3232'; ?>;">
+						<td style="padding:2px 4px;color:<?php echo 'sent' === ( $entry['status'] ?? '' ) ? 'var(--kwtsms-ok-2,#46b450)' : 'var(--kwtsms-danger,#dc3232)'; ?>;">
 							<?php echo 'sent' === ( $entry['status'] ?? '' ) ? esc_html__( 'Sent', 'kwtsms' ) : esc_html__( 'Failed', 'kwtsms' ); ?>
 						</td>
 					</tr>

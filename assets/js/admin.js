@@ -17,6 +17,7 @@
 
 /* global kwtSmsAdminData, jQuery */
 
+// 2026-12-06 07:56 +03: colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged, no dark in wp-admin/wp-login (core has none). Why: theme tokens, #2225
 ( function ( $ ) {
 	'use strict';
 
@@ -52,7 +53,7 @@
 		if ( /^\+?[\d\s()\-]{8,}$/.test( val ) ) {
 			if ( ! $warning.length ) {
 				$field.after(
-					'<p class="kwtsms-username-warning" style="color:#dc3232;margin-top:4px;">' +
+					'<p class="kwtsms-username-warning" style="color:var(--kwtsms-danger,#dc3232);margin-top:4px;">' +
 					( s.usernameIsPhone || 'This looks like a phone number. API Username should be your kwtSMS account username.' ) +
 					'</p>'
 				);
@@ -131,7 +132,7 @@
 				? s.connectedAs.replace( '%s', username )
 				: 'Connected as ' + username );
 			if ( $loginStatus && $loginStatus.length ) {
-				$loginStatus.html( '<span style="color:#46b450;">' + $( '<span>' ).text( statusMsg ).html() + '</span>' );
+				$loginStatus.html( '<span style="color:var(--kwtsms-ok-2,#46b450);">' + $( '<span>' ).text( statusMsg ).html() + '</span>' );
 			}
 			if ( $status ) {
 				$status.addClass( 'is-success' ).text( s.verified || 'Credentials verified! ✓' ).show();
@@ -153,7 +154,7 @@
 
 			const msg = resp.data && resp.data.message ? resp.data.message : ( s.error || 'Verification failed.' );
 			if ( $loginStatus && $loginStatus.length ) {
-				$loginStatus.html( '<span style="color:#dc3232;">' + $( '<span>' ).text( msg ).html() + '</span>' );
+				$loginStatus.html( '<span style="color:var(--kwtsms-danger,#dc3232);">' + $( '<span>' ).text( msg ).html() + '</span>' );
 			}
 			if ( $status ) {
 				$status.addClass( 'is-error' ).text( msg ).show();
@@ -169,7 +170,7 @@
 
 		if ( ! username || ! password ) {
 			$loginStatus.html(
-				'<span style="color:#dc3232;">' +
+				'<span style="color:var(--kwtsms-danger,#dc3232);">' +
 				( s.credentialsMissing || 'Please enter your API username and password first.' ) +
 				'</span>'
 			);
@@ -189,7 +190,7 @@
 			handleVerifyResponse( resp, null, $loginStatus );
 		} )
 		.fail( function () {
-			$loginStatus.html( '<span style="color:#dc3232;">' + ( s.error || 'Network error.' ) + '</span>' );
+			$loginStatus.html( '<span style="color:var(--kwtsms-danger,#dc3232);">' + ( s.error || 'Network error.' ) + '</span>' );
 		} )
 		.always( function () {
 			$btn.prop( 'disabled', false ).text( s.login || 'Login' );
@@ -252,7 +253,7 @@
 			handleVerifyResponse( resp, null, $( '#kwtsms-login-status' ) );
 		} )
 		.fail( function () {
-			$( '#kwtsms-login-status' ).html( '<span style="color:#dc3232;">' + ( s.error || 'Network error.' ) + '</span>' );
+			$( '#kwtsms-login-status' ).html( '<span style="color:var(--kwtsms-danger,#dc3232);">' + ( s.error || 'Network error.' ) + '</span>' );
 		} )
 		.always( function () {
 			$btn.prop( 'disabled', false ).text( '↻ ' + ( s.reload || 'Reload' ) );
@@ -273,12 +274,12 @@
 
 		// When already connected, the password is not in the DOM: skip this check.
 		if ( ! credentialsVerified && ( ! username || ! password ) ) {
-			$result.text( s.credentialsMissing || 'Please save your API credentials first (Gateway Settings → Save Settings).' ).css( 'color', '#dc3232' );
+			$result.text( s.credentialsMissing || 'Please save your API credentials first (Gateway Settings → Save Settings).' ).css( 'color', 'var(--kwtsms-danger,#dc3232)' );
 			return;
 		}
 
 		if ( ! phone ) {
-			$result.text( s.testPhoneMissing || 'Please enter a test phone number first.' ).css( 'color', '#dc3232' );
+			$result.text( s.testPhoneMissing || 'Please enter a test phone number first.' ).css( 'color', 'var(--kwtsms-danger,#dc3232)' );
 			return;
 		}
 
@@ -293,7 +294,7 @@
 		// Reject numbers that are too short: must have country code + local number (min 10 digits).
 		const digitsNorm = phone.replace( /^\+/, '' ).replace( /^00/, '' ).replace( /\D/g, '' );
 		if ( digitsNorm.length < 10 ) {
-			$result.text( s.phoneTooShort || 'Number is too short. Enter the country code followed by the full local number, e.g. 96512345678 (Kuwait: 965 + 8 digits).' ).css( 'color', '#dc3232' );
+			$result.text( s.phoneTooShort || 'Number is too short. Enter the country code followed by the full local number, e.g. 96512345678 (Kuwait: 965 + 8 digits).' ).css( 'color', 'var(--kwtsms-danger,#dc3232)' );
 			return;
 		}
 
@@ -311,7 +312,7 @@
 				const msg = d.test_mode
 					? ( s.testModeResult || 'Test mode ON: message queued, not delivered.' )
 					: ( s.testSmsResult || 'SMS sent to %phone%. Check your messages.' ).replace( '%phone%', d.phone || '' );
-				$result.text( msg ).css( 'color', '#46b450' );
+				$result.text( msg ).css( 'color', 'var(--kwtsms-ok-2,#46b450)' );
 				// Update balance display if server returned an updated balance.
 				if ( d.balance && d.balance.available !== null && d.balance.available !== undefined ) {
 					$( '#kwtsms-balance' ).text( parseFloat( d.balance.available ).toFixed( 2 ) );
@@ -323,11 +324,11 @@
 				const msg = resp.data && resp.data.message
 					? resp.data.message
 					: ( s.testSmsFailed || 'Send failed. Check your API credentials and phone number.' );
-				$result.text( msg ).css( 'color', '#dc3232' );
+				$result.text( msg ).css( 'color', 'var(--kwtsms-danger,#dc3232)' );
 			}
 		} )
 		.fail( function () {
-			$result.text( s.testSmsFailed || 'Network error. Please try again.' ).css( 'color', '#dc3232' );
+			$result.text( s.testSmsFailed || 'Network error. Please try again.' ).css( 'color', 'var(--kwtsms-danger,#dc3232)' );
 		} )
 		.always( function () {
 			$btn.prop( 'disabled', false ).text( s.sendTestSms || 'Send Test SMS' );

@@ -11,6 +11,7 @@
  * @package KwtSMS_OTP
  */
 
+// 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -119,11 +120,11 @@ class KwtSMS_Woo_Metabox {
 		?>
 		<div id="kwtsms-metabox-wrap">
 		<?php if ( ! empty( $order_sms_log ) ) : ?>
-			<div class="kwtsms-order-sms-log" style="margin-bottom:12px;border-bottom:1px solid #ddd;padding-bottom:8px;">
+			<div class="kwtsms-order-sms-log" style="margin-bottom:12px;border-bottom:1px solid var(--kwtsms-border,#ddd);padding-bottom:8px;">
 				<strong><?php esc_html_e( 'SMS Log', 'kwtsms' ); ?></strong>
 				<?php foreach ( $order_sms_log as $entry ) : ?>
-					<div style="font-size:12px;margin:4px 0;padding:4px;background:#f9f9f9;">
-						<span style="color:#666;"><?php echo esc_html( wp_date( 'M j, H:i', $entry['time'] ?? 0 ) ); ?></span>
+					<div style="font-size:12px;margin:4px 0;padding:4px;background:var(--kwtsms-surface-alt,#f9f9f9);">
+						<span style="color:var(--kwtsms-text-soft-2,#666);"><?php echo esc_html( wp_date( 'M j, H:i', $entry['time'] ?? 0 ) ); ?></span>
 						<span class="<?php echo 'sent' === ( $entry['status'] ?? '' ) ? 'dashicons dashicons-yes' : 'dashicons dashicons-no'; ?>" style="font-size:14px;width:14px;height:14px;"></span>
 						<span><?php echo esc_html( mb_strimwidth( $entry['message'] ?? '', 0, 60, '...' ) ); ?></span>
 					</div>
