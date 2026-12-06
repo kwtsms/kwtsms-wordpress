@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Arabic: Sender ID wording matches the kwtSMS portal.
 - Bug fixes.
 - Readme: External Services now names what is sent to each service and when.
 - Plugin colours now come from theme variables; the light look is unchanged, and the public phone-verification pop-up and checkout box follow the visitor's dark mode.
