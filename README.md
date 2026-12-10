@@ -223,7 +223,7 @@ The plugin requires your **API username and API password**, not your account mob
 
 **6. Can I send SMS to numbers outside Kuwait?**
 
-International sending is disabled by default on all kwtSMS accounts. Log in to your kwtSMS account and activate coverage for the countries you need. Enable IP and phone rate limiting before turning on international coverage to prevent balance drain from automated abuse.
+Yes, to about 200 countries. On new kwtSMS accounts international sending is off: ask kwtSMS support to open the countries you need. International sending has a daily limit; over it, the API returns ERR035. The countries and prices are on https://www.kwtsms.com/coverage/. Enable IP and phone rate limiting before turning on international coverage to prevent balance drain from automated abuse.
 
 **7. Does the plugin work without WooCommerce?**
 
