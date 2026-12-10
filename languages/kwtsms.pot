@@ -2952,6 +2952,10 @@ msgstr ""
 msgid "No SMS coverage configured. Please contact the site administrator."
 msgstr ""
 
+#: includes/class-kwtsms-api.php:1828
+msgid "HTTPS required. Use https://www.kwtsms.com/API/ (HTTPS). Plain http is refused from 2027-01-01."
+msgstr ""
+
 #. translators: %s: internal error code
 #: includes/class-kwtsms-api.php:1831
 #, php-format
