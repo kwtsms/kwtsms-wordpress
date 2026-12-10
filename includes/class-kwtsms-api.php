@@ -1824,6 +1824,8 @@ class KwtSMS_API {
 			'ERR031' => __( 'Message was rejected due to policy violations. Please contact the site administrator.', 'kwtsms' ),
 			'ERR032' => __( 'Message was rejected as spam. Please contact the site administrator.', 'kwtsms' ),
 			'ERR033' => __( 'No SMS coverage configured. Please contact the site administrator.', 'kwtsms' ),
+			// 2026-12-10 10:21 +03: ERR037 added (live 2027-01-01), #466
+			'ERR037' => __( 'HTTPS required. Use https://www.kwtsms.com/API/ (HTTPS). Plain http is refused from 2027-01-01.', 'kwtsms' ),
 		);
 
 		return isset( $messages[ $code ] )
