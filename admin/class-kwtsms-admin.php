@@ -740,6 +740,23 @@ class KwtSMS_Admin {
 			}
 		}
 
+		// Custom order status templates: submitted slugs replace their stored entry; others are kept.
+		if ( $update_woo && isset( $raw['woo_custom_status_tpl'] ) && is_array( $raw['woo_custom_status_tpl'] ) ) {
+			$custom_tpl = is_array( $current['woo_custom_status_tpl'] ?? null ) ? $current['woo_custom_status_tpl'] : array();
+			foreach ( $raw['woo_custom_status_tpl'] as $status_slug => $status_raw ) {
+				$status_slug = sanitize_key( $status_slug );
+				if ( '' === $status_slug || ! is_array( $status_raw ) ) {
+					continue;
+				}
+				$custom_tpl[ $status_slug ] = array(
+					'enabled' => ! empty( $status_raw['enabled'] ) ? 1 : 0,
+					'en'      => $this->sanitize_template_content( $status_raw['en'] ?? '' ),
+					'ar'      => $this->sanitize_template_content( $status_raw['ar'] ?? '' ),
+				);
+			}
+			$sanitized['woo_custom_status_tpl'] = $custom_tpl;
+		}
+
 		// D1+D2: Stock alerts (saved from stock_alerts tab).
 		if ( $update_stock_alerts ) {
 			$sanitized['woo_stock_admin_phone']     = sanitize_text_field( wp_unslash( $raw['woo_stock_admin_phone'] ?? '' ) );

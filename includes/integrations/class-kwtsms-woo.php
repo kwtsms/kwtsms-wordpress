@@ -231,15 +231,37 @@ class KwtSMS_Woo {
 			'{order_id}'      => $order_id,
 			'{total}'         => $total,
 			'{customer_name}' => $customer_name,
+			'{order_status}'  => wc_get_order_status_name( $status ),
 		);
 
 		return $this->render_order_template( $status, $vars, KwtSMS_Order_Language::resolve( $order ) );
 	}
 
 	/**
+	 * Order statuses registered with WooCommerce that have no built-in template.
+	 *
+	 * @return array<string,string> Status slug (no wc- prefix) => label.
+	 */
+	public static function get_custom_statuses() {
+		$out = array();
+		if ( ! function_exists( 'wc_get_order_statuses' ) ) {
+			return $out;
+		}
+		foreach ( (array) wc_get_order_statuses() as $key => $label ) {
+			$slug = sanitize_key( 0 === strpos( $key, 'wc-' ) ? substr( $key, 3 ) : $key );
+			if ( '' === $slug || isset( self::$status_template_map[ $slug ] ) ) {
+				continue;
+			}
+			$out[ $slug ] = (string) $label;
+		}
+		return $out;
+	}
+
+	/**
 	 * Look up the saved template for an order status.
 	 *
-	 * Core statuses use their fixed settings keys.
+	 * Core statuses use their fixed settings keys; any other status registered
+	 * with WooCommerce uses the custom status templates (disabled by default).
 	 *
 	 * @param string $status Order status slug without the wc- prefix.
 	 *
@@ -252,7 +274,12 @@ class KwtSMS_Woo {
 			return $templates[ $template_key ] ?? array();
 		}
 
-		return array();
+		$slug   = sanitize_key( $status );
+		$custom = $this->plugin->settings->get( 'integrations.woo_custom_status_tpl', array() );
+		if ( '' === $slug || ! is_array( $custom ) || ! isset( $custom[ $slug ] ) || ! is_array( $custom[ $slug ] ) ) {
+			return array();
+		}
+		return $custom[ $slug ];
 	}
 
 	/**
