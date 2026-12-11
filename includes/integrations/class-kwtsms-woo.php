@@ -15,6 +15,8 @@
 // 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/../class-kwtsms-order-language.php';
+
 /**
  * Class KwtSMS_Woo
  *
@@ -231,7 +233,26 @@ class KwtSMS_Woo {
 			'{customer_name}' => $customer_name,
 		);
 
-		return $this->render_order_template( $status, $vars );
+		return $this->render_order_template( $status, $vars, KwtSMS_Order_Language::resolve( $order ) );
+	}
+
+	/**
+	 * Look up the saved template for an order status.
+	 *
+	 * Core statuses use their fixed settings keys.
+	 *
+	 * @param string $status Order status slug without the wc- prefix.
+	 *
+	 * @return array Template with enabled, en and ar keys, or an empty array.
+	 */
+	public function get_status_template( $status ) {
+		$template_key = self::$status_template_map[ $status ] ?? '';
+		if ( '' !== $template_key ) {
+			$templates = $this->plugin->settings->get_all_integration_templates();
+			return $templates[ $template_key ] ?? array();
+		}
+
+		return array();
 	}
 
 	/**
@@ -239,33 +260,27 @@ class KwtSMS_Woo {
 	 *
 	 * Looks up the template key for the given status, loads the saved template
 	 * from the integrations settings group, checks the per-template `enabled`
-	 * flag, selects the correct language string (ar for RTL sites, en otherwise),
-	 * and performs placeholder substitution.
+	 * flag, selects the language string, and performs placeholder substitution.
 	 *
-	 * @param string $status WooCommerce order status slug.
-	 * @param array  $vars   Map of placeholder strings to replacement values.
+	 * @param string      $status WooCommerce order status slug.
+	 * @param array       $vars   Map of placeholder strings to replacement values.
+	 * @param string|null $lang   Template language (ar|en); null uses the site direction.
 	 *
 	 * @return string Rendered SMS message, or empty string if not applicable.
 	 */
-	private function render_order_template( $status, array $vars ) {
-		// Look up the settings key for this status.
-		$template_key = self::$status_template_map[ $status ] ?? '';
-		if ( '' === $template_key ) {
-			return '';
-		}
-
-		// Load the template array from settings (merges saved + defaults).
-		$templates = $this->plugin->settings->get_all_integration_templates();
-		$template  = $templates[ $template_key ] ?? array();
+	private function render_order_template( $status, array $vars, $lang = null ) {
+		$template = $this->get_status_template( $status );
 
 		// Respect per-template enabled flag.
 		if ( empty( $template['enabled'] ) ) {
 			return '';
 		}
 
-		// Select language: Arabic for RTL sites, English otherwise.
-		$lang    = ( function_exists( 'is_rtl' ) && is_rtl() ) ? 'ar' : 'en';
-		$message = $template[ $lang ] ?? $template['en'] ?? '';
+		if ( null === $lang ) {
+			$lang = ( function_exists( 'is_rtl' ) && is_rtl() ) ? 'ar' : 'en';
+		}
+		$other   = 'ar' === $lang ? 'en' : 'ar';
+		$message = ! empty( $template[ $lang ] ) ? $template[ $lang ] : ( $template[ $other ] ?? '' );
 
 		if ( '' === $message ) {
 			return '';
