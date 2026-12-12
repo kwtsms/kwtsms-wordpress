@@ -4,7 +4,7 @@ Tags: sms, otp, authentication, woocommerce, login
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.6.3
+Stable tag: 3.6.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -70,15 +70,19 @@ This plugin connects to the following external services:
 
 **1. kwtSMS API** (required): sends all SMS messages. [kwtsms.com](https://www.kwtsms.com) | [Terms](https://www.kwtsms.com/policy.html) | [Privacy](https://www.kwtsms.com/privacy.html)
 
-Requests to kwtSMS carry the integration name and version (no personal data) so kwtSMS can see which integrations are in use.
+* Endpoint: https://www.kwtsms.com/API/
+* Sent on every SMS (login code, password reset, notifications, admin alerts, test send): your kwtSMS API username and password, the Sender ID, the recipient phone numbers and the message text.
+* Sent when an administrator logs in to the gateway or saves its settings: the API username and password, to read the balance, Sender IDs and country coverage.
+* Nothing is sent to kwtSMS before an administrator enters API credentials.
+* Requests carry the integration name and version (no personal data) so kwtSMS can see which integrations are in use.
 
-**2. ipapi.co** (optional): detects visitor country for dial-code pre-selection. [ipapi.co](https://ipapi.co) | [Terms](https://ipapi.co/terms/) | [Privacy](https://ipapi.co/privacy/)
+**2. ipapi.co** (only on the passwordless login page): pre-selects the visitor's country code. Sent: the visitor's IP address, once per IP per day (the result is cached). [ipapi.co](https://ipapi.co) | [Terms](https://ipapi.co/terms/) | [Privacy](https://ipapi.co/privacy/)
 
-**3. IPHub** (optional): proxy/VPN detection on OTP requests. [iphub.info](https://iphub.info) | [Terms](https://iphub.info/legal/terms) | [Privacy](https://iphub.info/legal/privacy)
+**3. IPHub** (optional, off by default): proxy and VPN detection on OTP requests. Sent, only when enabled with your IPHub key: the visitor's IP address and your IPHub API key. [iphub.info](https://iphub.info) | [Terms](https://iphub.info/legal/terms) | [Privacy](https://iphub.info/legal/privacy)
 
-**4. Google reCAPTCHA v3** (optional): bot protection on OTP forms. [google.com/recaptcha](https://www.google.com/recaptcha/) | [Terms](https://policies.google.com/terms) | [Privacy](https://policies.google.com/privacy)
+**4. Google reCAPTCHA v3** (optional, off by default): bot protection on OTP forms. When enabled, the visitor's browser loads Google's script, and on submit the site sends Google your secret key and the visitor's reCAPTCHA token. [google.com/recaptcha](https://www.google.com/recaptcha/) | [Terms](https://policies.google.com/terms) | [Privacy](https://policies.google.com/privacy)
 
-**5. Cloudflare Turnstile** (optional): alternative bot protection. [cloudflare.com/turnstile](https://www.cloudflare.com/products/turnstile/) | [Terms](https://www.cloudflare.com/terms/) | [Privacy](https://www.cloudflare.com/privacypolicy/)
+**5. Cloudflare Turnstile** (optional, off by default): alternative bot protection. When enabled, the visitor's browser loads Cloudflare's script, and on submit the site sends Cloudflare your secret key and the visitor's Turnstile token. [cloudflare.com/turnstile](https://www.cloudflare.com/products/turnstile/) | [Terms](https://www.cloudflare.com/terms/) | [Privacy](https://www.cloudflare.com/privacypolicy/)
 
 = Admin =
 
@@ -86,7 +90,7 @@ Requests to kwtSMS carry the integration name and version (no personal data) so 
 
 = Test Mode =
 
-Enable **Test Mode** in the Gateway settings to test without receiving real SMS messages. Messages are queued on the kwtSMS server but never delivered to the phone. Credits are still deducted. To recover them, log in to your kwtSMS account dashboard and delete the queued messages. The OTP code is visible under kwtSMS > Logs > Debug Log so you can complete flows during development.
+Enable **Test Mode** in the Gateway settings to test without receiving real SMS messages. Messages are queued on the kwtSMS server but never delivered to the phone. Credits are still deducted. To recover them, log in to your kwtSMS account dashboard and delete the queued messages. The plugin hides OTP codes in its own logs for security. To read a test code: log in to kwtsms.com and open Queue: the held test message shows the full text with the code. Delete it there to get the credit back.
 
 = Languages =
 
@@ -143,7 +147,7 @@ Yes. You need an active kwtSMS account with API access. Sign up at [kwtsms.com](
 
 = What is the difference between Test Mode and Live Mode? =
 
-In **Test Mode** (enabled in Gateway Settings), messages are queued on the kwtSMS server but never delivered to the recipient's phone. Credits are still deducted. To recover them, log in to your kwtSMS account dashboard and delete the queued messages from the outbox. The OTP code is visible under kwtSMS > Logs > Debug Log so you can complete authentication flows during development without a real phone. In **Live Mode**, the SMS is delivered to the recipient's phone and credits are deducted. Always develop with Test Mode on, then disable it before going live.
+In **Test Mode** (enabled in Gateway Settings), messages are queued on the kwtSMS server but never delivered to the recipient's phone. Credits are still deducted. To recover them, log in to your kwtSMS account dashboard and delete the queued messages from Queue. To read a test OTP code, open Queue in your kwtSMS account: the held test message shows the full text. The plugin's own logs hide the code. In **Live Mode**, the SMS is delivered to the recipient's phone and credits are deducted. Always develop with Test Mode on, then disable it before going live.
 
 = Does the plugin work without WooCommerce? =
 
@@ -195,6 +199,9 @@ International sending is disabled by default on kwtSMS accounts. Log in to your 
 8. SMS Logs: full send history with date, Sender ID, message preview, phone, type, status, and API response.
 
 == Changelog ==
+
+= 3.6.4 =
+* Bug fixes.
 
 = 3.6.3 =
 * New: login setting for users without a phone number.
@@ -282,6 +289,9 @@ International sending is disabled by default on kwtSMS accounts. Log in to your 
 * Initial public release.
 
 == Upgrade Notice ==
+
+= 3.6.4 =
+Bug fixes. Update recommended.
 
 = 3.6.3 =
 Bug fixes. New login settings; your current login behaviour is kept.
