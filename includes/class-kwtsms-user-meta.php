@@ -342,14 +342,20 @@ class KwtSMS_User_Meta {
 	/**
 	 * Save the phone number when an admin creates a new user.
 	 *
-	 * Hooked to `user_register`. Checks for the admin Add New User nonce
-	 * to distinguish from front-end registration (which uses a separate handler).
+	 * Hooked to `user_register`. Runs only when the admin Add New User nonce is
+	 * present; every other way of creating a user returns early.
 	 *
 	 * @param int $user_id Newly created user ID.
 	 */
 	public function save_add_new_user_phone( $user_id ) {
+		// Only the admin Add New User form carries this field. Any other sign-up (front end,
+		// WooCommerce checkout, REST, WP-CLI) is not this form and must never be stopped here.
+		if ( ! isset( $_POST['kwtsms_add_new_user_phone_nonce'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- presence check only; the nonce is verified below.
+			return;
+		}
+
 		if ( ! wp_verify_nonce(
-			sanitize_key( wp_unslash( $_POST['kwtsms_add_new_user_phone_nonce'] ?? '' ) ),
+			sanitize_key( wp_unslash( $_POST['kwtsms_add_new_user_phone_nonce'] ) ),
 			'kwtsms_add_new_user_phone'
 		) ) {
 			wp_die( esc_html__( 'Security check failed. Please reload the page and try again.', 'kwtsms' ) );
