@@ -48,6 +48,15 @@ class KwtSMS_Woo {
 	);
 
 	/**
+	 * WooCommerce internal statuses that never get a custom-status SMS.
+	 *
+	 * The block checkout's unfinished order (checkout-draft, label "Draft") is not a status a shop sets.
+	 *
+	 * @var string[]
+	 */
+	private static $internal_statuses = array( 'checkout-draft' );
+
+	/**
 	 * Transient prefix for checkout OTP sessions.
 	 *
 	 * @var string
@@ -249,7 +258,7 @@ class KwtSMS_Woo {
 		}
 		foreach ( (array) wc_get_order_statuses() as $key => $label ) {
 			$slug = sanitize_key( 0 === strpos( $key, 'wc-' ) ? substr( $key, 3 ) : $key );
-			if ( '' === $slug || isset( self::$status_template_map[ $slug ] ) ) {
+			if ( '' === $slug || isset( self::$status_template_map[ $slug ] ) || in_array( $slug, self::$internal_statuses, true ) ) {
 				continue;
 			}
 			$out[ $slug ] = (string) $label;
@@ -276,7 +285,7 @@ class KwtSMS_Woo {
 
 		$slug   = sanitize_key( $status );
 		$custom = $this->plugin->settings->get( 'integrations.woo_custom_status_tpl', array() );
-		if ( '' === $slug || ! is_array( $custom ) || ! isset( $custom[ $slug ] ) || ! is_array( $custom[ $slug ] ) ) {
+		if ( '' === $slug || in_array( $slug, self::$internal_statuses, true ) || ! is_array( $custom ) || ! isset( $custom[ $slug ] ) || ! is_array( $custom[ $slug ] ) ) {
 			return array();
 		}
 		return $custom[ $slug ];
