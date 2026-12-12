@@ -15,6 +15,8 @@
 // 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/../class-kwtsms-order-language.php';
+
 /**
  * Class KwtSMS_Woo
  *
@@ -44,6 +46,15 @@ class KwtSMS_Woo {
 		'refunded'   => 'woo_refunded',
 		'failed'     => 'woo_failed',
 	);
+
+	/**
+	 * WooCommerce internal statuses that never get a custom-status SMS.
+	 *
+	 * The block checkout's unfinished order (checkout-draft, label "Draft") is not a status a shop sets.
+	 *
+	 * @var string[]
+	 */
+	private static $internal_statuses = array( 'checkout-draft' );
 
 	/**
 	 * Transient prefix for checkout OTP sessions.
@@ -229,9 +240,55 @@ class KwtSMS_Woo {
 			'{order_id}'      => $order_id,
 			'{total}'         => $total,
 			'{customer_name}' => $customer_name,
+			'{order_status}'  => wc_get_order_status_name( $status ),
 		);
 
-		return $this->render_order_template( $status, $vars );
+		return $this->render_order_template( $status, $vars, KwtSMS_Order_Language::resolve( $order ) );
+	}
+
+	/**
+	 * Order statuses registered with WooCommerce that have no built-in template.
+	 *
+	 * @return array<string,string> Status slug (no wc- prefix) => label.
+	 */
+	public static function get_custom_statuses() {
+		$out = array();
+		if ( ! function_exists( 'wc_get_order_statuses' ) ) {
+			return $out;
+		}
+		foreach ( (array) wc_get_order_statuses() as $key => $label ) {
+			$slug = sanitize_key( 0 === strpos( $key, 'wc-' ) ? substr( $key, 3 ) : $key );
+			if ( '' === $slug || isset( self::$status_template_map[ $slug ] ) || in_array( $slug, self::$internal_statuses, true ) ) {
+				continue;
+			}
+			$out[ $slug ] = (string) $label;
+		}
+		return $out;
+	}
+
+	/**
+	 * Look up the saved template for an order status.
+	 *
+	 * Core statuses use their fixed settings keys; any other status registered
+	 * with WooCommerce uses the custom status templates (disabled by default).
+	 *
+	 * @param string $status Order status slug without the wc- prefix.
+	 *
+	 * @return array Template with enabled, en and ar keys, or an empty array.
+	 */
+	public function get_status_template( $status ) {
+		$template_key = self::$status_template_map[ $status ] ?? '';
+		if ( '' !== $template_key ) {
+			$templates = $this->plugin->settings->get_all_integration_templates();
+			return $templates[ $template_key ] ?? array();
+		}
+
+		$slug   = sanitize_key( $status );
+		$custom = $this->plugin->settings->get( 'integrations.woo_custom_status_tpl', array() );
+		if ( '' === $slug || in_array( $slug, self::$internal_statuses, true ) || ! is_array( $custom ) || ! isset( $custom[ $slug ] ) || ! is_array( $custom[ $slug ] ) ) {
+			return array();
+		}
+		return $custom[ $slug ];
 	}
 
 	/**
@@ -239,33 +296,27 @@ class KwtSMS_Woo {
 	 *
 	 * Looks up the template key for the given status, loads the saved template
 	 * from the integrations settings group, checks the per-template `enabled`
-	 * flag, selects the correct language string (ar for RTL sites, en otherwise),
-	 * and performs placeholder substitution.
+	 * flag, selects the language string, and performs placeholder substitution.
 	 *
-	 * @param string $status WooCommerce order status slug.
-	 * @param array  $vars   Map of placeholder strings to replacement values.
+	 * @param string      $status WooCommerce order status slug.
+	 * @param array       $vars   Map of placeholder strings to replacement values.
+	 * @param string|null $lang   Template language (ar|en); null uses the site direction.
 	 *
 	 * @return string Rendered SMS message, or empty string if not applicable.
 	 */
-	private function render_order_template( $status, array $vars ) {
-		// Look up the settings key for this status.
-		$template_key = self::$status_template_map[ $status ] ?? '';
-		if ( '' === $template_key ) {
-			return '';
-		}
-
-		// Load the template array from settings (merges saved + defaults).
-		$templates = $this->plugin->settings->get_all_integration_templates();
-		$template  = $templates[ $template_key ] ?? array();
+	private function render_order_template( $status, array $vars, $lang = null ) {
+		$template = $this->get_status_template( $status );
 
 		// Respect per-template enabled flag.
 		if ( empty( $template['enabled'] ) ) {
 			return '';
 		}
 
-		// Select language: Arabic for RTL sites, English otherwise.
-		$lang    = ( function_exists( 'is_rtl' ) && is_rtl() ) ? 'ar' : 'en';
-		$message = $template[ $lang ] ?? $template['en'] ?? '';
+		if ( null === $lang ) {
+			$lang = ( function_exists( 'is_rtl' ) && is_rtl() ) ? 'ar' : 'en';
+		}
+		$other   = 'ar' === $lang ? 'en' : 'ar';
+		$message = ! empty( $template[ $lang ] ) ? $template[ $lang ] : ( $template[ $other ] ?? '' );
 
 		if ( '' === $message ) {
 			return '';

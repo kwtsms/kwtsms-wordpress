@@ -349,6 +349,41 @@ wp_add_inline_script(
 		</div><!-- /.kwtsms-settings-card-body -->
 		</div><!-- /.customer-status-card -->
 
+		<?php
+		$kwtsms_custom_statuses = class_exists( 'KwtSMS_Woo' ) ? KwtSMS_Woo::get_custom_statuses() : array();
+		$kwtsms_custom_tpls     = is_array( $kwtsms_int['woo_custom_status_tpl'] ?? null ) ? $kwtsms_int['woo_custom_status_tpl'] : array();
+		if ( ! empty( $kwtsms_custom_statuses ) ) :
+			?>
+		<!-- Card 2b: SMS for custom order statuses -->
+		<div class="kwtsms-settings-card">
+			<div class="kwtsms-settings-card-header">
+				<h3><span class="dashicons dashicons-email-alt"></span> <?php esc_html_e( 'Customer SMS for Custom Order Statuses', 'kwtsms' ); ?></h3>
+			</div>
+			<div class="kwtsms-settings-card-body">
+			<p class="description">
+				<?php esc_html_e( 'Statuses added by other plugins. Each is off until you enable it. Placeholders: {order_id}, {order_status}, {total}, {site_name}, {customer_name}.', 'kwtsms' ); ?>
+			</p>
+				<?php
+				foreach ( $kwtsms_custom_statuses as $kwtsms_cs_slug => $kwtsms_cs_label ) :
+					$kwtsms_cs_tpl = is_array( $kwtsms_custom_tpls[ $kwtsms_cs_slug ] ?? null ) ? $kwtsms_custom_tpls[ $kwtsms_cs_slug ] : array();
+					$kwtsms_cs_nm  = 'kwtsms_otp_integrations[woo_custom_status_tpl][' . $kwtsms_cs_slug . ']';
+					?>
+			<div style="margin:12px 0;">
+				<label style="display:block;">
+					<input type="checkbox" name="<?php echo esc_attr( $kwtsms_cs_nm ); ?>[enabled]" value="1"
+						<?php checked( ! empty( $kwtsms_cs_tpl['enabled'] ) ); ?> />
+					<strong><?php echo esc_html( $kwtsms_cs_label ); ?></strong>
+				</label>
+				<p style="margin:6px 0 2px;"><?php esc_html_e( 'English', 'kwtsms' ); ?></p>
+				<textarea name="<?php echo esc_attr( $kwtsms_cs_nm ); ?>[en]" class="large-text" rows="2"><?php echo esc_textarea( $kwtsms_cs_tpl['en'] ?? '' ); ?></textarea>
+				<p style="margin:6px 0 2px;"><?php esc_html_e( 'Arabic', 'kwtsms' ); ?></p>
+				<textarea name="<?php echo esc_attr( $kwtsms_cs_nm ); ?>[ar]" class="large-text" rows="2" dir="rtl"><?php echo esc_textarea( $kwtsms_cs_tpl['ar'] ?? '' ); ?></textarea>
+			</div>
+				<?php endforeach; ?>
+			</div>
+		</div><!-- /.custom-status-card -->
+		<?php endif; ?>
+
 		<!-- Card 3: Admin SMS Notifications -->
 		<div class="kwtsms-settings-card">
 			<div class="kwtsms-settings-card-header">

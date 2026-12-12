@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- New: order SMS is sent in the customer's language (WPML, Polylang, or the customer's profile language).
+- New: SMS for custom order statuses added by other plugins, off by default, with English and Arabic templates.
 - Arabic: Sender ID wording matches the kwtSMS portal.
 - Bug fixes.
 - Readme: External Services now names what is sent to each service and when.
