@@ -17,6 +17,7 @@
  * @package KwtSMS_OTP
  */
 
+// 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
 defined( 'ABSPATH' ) || exit;
 
 $kwtsms_is_reset  = $is_reset ?? false;
@@ -205,7 +206,7 @@ if ( ! empty( $token ) ) {
 if ( $kwtsms_referral_link_enabled ) :
 	$kwtsms_ref_url = 'https://www.kwtsms.com/';
 	?>
-<p class="kwtsms-credit" style="text-align:center;font-size:11px;color:#888;margin-top:16px;">
+<p class="kwtsms-credit" style="text-align:center;font-size:11px;color:var(--kwtsms-text-muted-2,#888);margin-top:16px;">
 	<a href="<?php echo esc_url( $kwtsms_ref_url ); ?>" target="_blank" rel="noopener">
 		<?php esc_html_e( 'SMS service by kwtSMS.com', 'kwtsms' ); ?>
 	</a>

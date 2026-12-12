@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme-header-dark.png">
+  <img alt="kwtSMS for WordPress and WooCommerce" src=".github/assets/readme-header-light.png">
+</picture>
+
 # kwtSMS: OTP & SMS Notifications, WordPress Plugin
 
 [![CI](https://github.com/kwtsms/kwtsms-wordpress/actions/workflows/ci.yml/badge.svg)](https://github.com/kwtsms/kwtsms-wordpress/actions/workflows/ci.yml)
@@ -10,13 +15,15 @@
 
 Replace passwords with SMS codes, automate WooCommerce order updates, and verify phone numbers on any contact form. Built on the [kwtSMS](https://www.kwtsms.com) gateway.
 
-> Don't have a kwtSMS account? [Sign up at kwtsms.com →](https://www.kwtsms.com/signup)
+Setup guide and use cases: [kwtsms.com/integrations/wordpress.html](https://www.kwtsms.com/integrations/wordpress.html)
+
+> Don't have a kwtSMS account? [Sign up at kwtsms.com →](https://www.kwtsms.com/cportal/signup/?utm_source=wordpress&utm_medium=readme&utm_campaign=integrations)
 
 ---
 
 ## About kwtSMS
 
-kwtSMS is a Kuwaiti SMS gateway trusted by top businesses to deliver messages anywhere in the world, with private Sender ID, free API testing, non-expiring credits, and competitive flat-rate pricing. Secure, simple to integrate, built to last. Open a free account in under 1 minute, no paperwork or payment required. [Get started →](https://www.kwtsms.com/signup/)
+kwtSMS is a Kuwaiti SMS gateway trusted by top businesses to deliver messages anywhere in the world, with private Sender ID, free API testing, non-expiring credits, and competitive flat-rate pricing. Secure, simple to integrate, built to last. Open a free account in under 1 minute, no paperwork or payment required. [Get started →](https://www.kwtsms.com/cportal/signup/?utm_source=wordpress&utm_medium=readme&utm_campaign=integrations)
 
 ---
 
@@ -26,7 +33,7 @@ kwtSMS is a Kuwaiti SMS gateway trusted by top businesses to deliver messages an
 |---|---|
 | WordPress | 6.0 or later |
 | PHP | 7.4 or later (8.x recommended) |
-| kwtSMS account | [Sign up free](https://www.kwtsms.com/signup) |
+| kwtSMS account | [Sign up free](https://www.kwtsms.com/cportal/signup/?utm_source=wordpress&utm_medium=readme&utm_campaign=integrations) |
 | WooCommerce | Optional |
 | Contact Form 7 / WPForms / Ninja Forms | Optional |
 
@@ -62,7 +69,7 @@ After activation:
 3. Click **Login** to verify credentials. The Sender ID dropdown will populate automatically.
 4. Select your **Sender ID** and click **Save Settings**.
 5. Go to **kwtSMS → General** to configure OTP mode (2FA, Passwordless, or both), rate limits, and CAPTCHA.
-6. Optionally enable **Test Mode** while setting up: SMS is queued but never delivered, and the OTP code is visible under **kwtSMS → Logs → Debug Log**.
+6. Optionally enable **Test Mode** while setting up: SMS is queued but never delivered. Read the OTP code in your kwtSMS account under **Queue**.
 
 ---
 
@@ -119,7 +126,7 @@ Need a specific plugin supported? [Open an issue](https://github.com/kwtsms/kwts
 - Account balance displayed on Gateway and Help pages without re-verifying credentials
 - Pre-send balance check: warns before sending if credits are zero
 - Test phone country code validation with hint text
-- Test Mode: SMS is queued but never delivered. Credits are deducted; recover them by deleting queued messages from your kwtSMS dashboard. OTP code is visible under kwtSMS → Logs → Debug Log.
+- Test Mode: SMS is queued but never delivered. Credits are deducted; recover them by deleting queued messages from your kwtSMS dashboard. Read the OTP code in your kwtSMS account under Queue.
 
 ### Admin
 - 6 admin pages under the **kwtSMS** menu: General, Gateway, Templates, Integrations, Logs, Help
@@ -196,11 +203,11 @@ Requests to kwtSMS carry the integration name and version (no personal data) so 
 
 **1. Do I need a kwtSMS account?**
 
-Yes. Sign up free at [kwtsms.com](https://www.kwtsms.com/signup). API credentials (username and password, not your login mobile) are entered in kwtSMS > Gateway.
+Yes. Sign up free at [kwtsms.com](https://www.kwtsms.com/cportal/signup/?utm_source=wordpress&utm_medium=readme&utm_campaign=integrations). API credentials (username and password, not your login mobile) are entered in kwtSMS > Gateway.
 
 **2. What is the difference between Test Mode and Live Mode?**
 
-In Test Mode, messages are queued on the kwtSMS server but never delivered to the recipient's phone. Credits are still deducted. To recover them, log in to your kwtSMS dashboard and delete the queued messages from the outbox. The OTP code is visible under **kwtSMS → Logs → Debug Log** so you can complete flows during development without a real phone. In Live Mode, the SMS is delivered and credits are deducted. Always develop with Test Mode on, then disable it before going live.
+In Test Mode, messages are queued on the kwtSMS server but never delivered to the recipient's phone. Credits are still deducted. To recover them, log in to your kwtSMS dashboard and delete the queued messages from **Queue**. To read a test OTP code, open **Queue** in your kwtSMS account: the held test message shows the full text. The plugin's own logs hide the code. In Live Mode, the SMS is delivered and credits are deducted. Always develop with Test Mode on, then disable it before going live.
 
 **3. My SMS status shows OK but the recipient did not receive it. What happened?**
 
@@ -216,7 +223,7 @@ The plugin requires your **API username and API password**, not your account mob
 
 **6. Can I send SMS to numbers outside Kuwait?**
 
-International sending is disabled by default on all kwtSMS accounts. Log in to your kwtSMS account and activate coverage for the countries you need. Enable IP and phone rate limiting before turning on international coverage to prevent balance drain from automated abuse.
+Yes, to about 200 countries. On new kwtSMS accounts international sending is off: ask kwtSMS support to open the countries you need. International sending has a daily limit; over it, the API returns ERR035. The countries and prices are on https://www.kwtsms.com/coverage/. Enable IP and phone rate limiting before turning on international coverage to prevent balance drain from automated abuse.
 
 **7. Does the plugin work without WooCommerce?**
 

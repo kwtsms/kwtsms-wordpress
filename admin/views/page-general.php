@@ -10,6 +10,7 @@
  * @package KwtSMS_OTP
  */
 
+// 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
 defined( 'ABSPATH' ) || exit;
 
 // phpcs:ignore Squiz.PHP.CommentedOutCode.Found -- @var KwtSMS_Admin $this, injected by admin controller.
@@ -83,13 +84,13 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 	</div>
 	<hr class="wp-header-end">
 
-	<div class="kwtsms-intro-box" style="background:#fff8ed;border:1px solid #FFA200;border-radius:4px;padding:16px 20px;margin-bottom:20px;">
+	<div class="kwtsms-intro-box" style="background:var(--kwtsms-brand-soft-2,#fff8ed);border:1px solid var(--kwtsms-brand,#FFA200);border-radius:4px;padding:16px 20px;margin-bottom:20px;">
 		<p style="margin:0;font-size:14px;line-height:1.6;">
 			<?php esc_html_e( 'kwtSMS is a Kuwaiti SMS gateway trusted by top businesses to deliver messages anywhere in the world, with private Sender ID, free API testing, non-expiring credits, and competitive flat-rate pricing. Secure, simple to integrate, built to last.', 'kwtsms' ); ?>
 		</p>
 		<p style="margin:8px 0 0;font-size:14px;line-height:1.6;">
 			<?php esc_html_e( 'Open a free account easily under 1 minute, no papers or payment required.', 'kwtsms' ); ?>
-			<a href="https://www.kwtsms.com/signup/" target="_blank" rel="noopener noreferrer" style="color:#FFA200;font-weight:600;"><?php esc_html_e( '🚀 Click here to get started ', 'kwtsms' ); ?></a>
+			<a href="https://www.kwtsms.com/signup/" target="_blank" rel="noopener noreferrer" style="color:var(--kwtsms-brand,#FFA200);font-weight:600;"><?php esc_html_e( '🚀 Click here to get started ', 'kwtsms' ); ?></a>
 		</p>
 	</div>
 
@@ -107,7 +108,7 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 		<?php settings_fields( 'kwtsms_otp_general_group' ); ?>
 
 		<!-- ===== Plugin Master Switch ===== -->
-		<div class="kwtsms-settings-card" style="border-left: 4px solid <?php echo empty( $kwtsms_general['sms_enabled'] ) ? '#d63638' : '#00a32a'; ?>;">
+		<div class="kwtsms-settings-card" style="border-left: 4px solid <?php echo empty( $kwtsms_general['sms_enabled'] ) ? 'var(--kwtsms-danger-2,#d63638)' : 'var(--kwtsms-ok,#00a32a)'; ?>;">
 		<div class="kwtsms-settings-card-header">
 			<h3><span class="dashicons dashicons-controls-play"></span> <?php esc_html_e( 'Plugin Status', 'kwtsms' ); ?></h3>
 		</div>
@@ -125,7 +126,7 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 						<?php esc_html_e( 'This is the master switch for kwtSMS. When turned off, all SMS features are paused: OTP login codes, password resets, WooCommerce order notifications, form verifications, and admin alerts. No SMS credits are consumed while disabled.', 'kwtsms' ); ?>
 					</p>
 					<?php if ( empty( $kwtsms_general['sms_enabled'] ) ) : ?>
-					<p style="color:#d63638;font-weight:600;margin-top:8px;">
+					<p style="color:var(--kwtsms-danger-2,#d63638);font-weight:600;margin-top:8px;">
 						<?php esc_html_e( 'SMS is currently OFF. All SMS features are paused.', 'kwtsms' ); ?>
 					</p>
 					<?php endif; ?>
@@ -232,7 +233,7 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 						<?php esc_html_e( 'Check roles that must complete OTP verification. Unchecked roles log in directly without OTP. Administrators are unchecked by default to prevent lockout. On multisite, super admins are treated as administrators.', 'kwtsms' ); ?>
 					</p>
 					<?php if ( $kwtsms_no_phone_count > 0 ) : ?>
-					<p class="description" style="margin-top:8px;background:#fff8ed;border-left:3px solid #FFA200;padding:8px 12px;border-radius:0 3px 3px 0;">
+					<p class="description" style="margin-top:8px;background:var(--kwtsms-brand-soft-2,#fff8ed);border-left:3px solid var(--kwtsms-brand,#FFA200);padding:8px 12px;border-radius:0 3px 3px 0;">
 						<?php
 						// 2026-11-11 20:43 +03: the notice follows the no-phone setting below, task wp-363.
 						if ( 'allow' === $kwtsms_no_phone_action ) {
@@ -369,10 +370,10 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 							<?php foreach ( $kwtsms_allowed_iso2 as $kwtsms_iso2 ) : ?>
 								<?php $kwtsms_cc_data = $kwtsms_cc_by_iso2[ $kwtsms_iso2 ] ?? null; ?>
 								<?php if ( $kwtsms_cc_data ) : ?>
-							<span class="kwtsms-country-tag" style="display:inline-flex;align-items:center;background:#f0f0f0;border:1px solid #ccc;border-radius:3px;padding:3px 8px;font-size:13px;">
+							<span class="kwtsms-country-tag" style="display:inline-flex;align-items:center;background:var(--kwtsms-surface-sunken,#f0f0f0);border:1px solid var(--kwtsms-border-strong,#ccc);border-radius:3px;padding:3px 8px;font-size:13px;">
 									<?php echo esc_html( $kwtsms_cc_data['name'] . ' (+' . $kwtsms_cc_data['dial'] . ')' ); ?>
 								<button type="button" class="kwtsms-remove-country" data-iso2="<?php echo esc_attr( $kwtsms_iso2 ); ?>"
-									style="background:none;border:none;cursor:pointer;margin-left:6px;color:#dc3232;font-weight:bold;font-size:14px;line-height:1;" aria-label="<?php esc_attr_e( 'Remove', 'kwtsms' ); ?>">
+									style="background:none;border:none;cursor:pointer;margin-left:6px;color:var(--kwtsms-danger,#dc3232);font-weight:bold;font-size:14px;line-height:1;" aria-label="<?php esc_attr_e( 'Remove', 'kwtsms' ); ?>">
 									×
 								</button>
 							</span>
@@ -404,7 +405,7 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 					<p class="description">
 						<?php esc_html_e( 'Controls which countries appear in the OTP login dial-code dropdown and which phone numbers this plugin will accept.', 'kwtsms' ); ?>
 					</p>
-					<p class="description" style="margin-top:6px;background:#fff8ed;border-left:3px solid #FFA200;padding:8px 12px;border-radius:0 3px 3px 0;">
+					<p class="description" style="margin-top:6px;background:var(--kwtsms-brand-soft-2,#fff8ed);border-left:3px solid var(--kwtsms-brand,#FFA200);padding:8px 12px;border-radius:0 3px 3px 0;">
 						<strong><?php esc_html_e( 'Important:', 'kwtsms' ); ?></strong>
 						<?php
 						printf(
@@ -427,7 +428,7 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 			<h3><span class="dashicons dashicons-warning"></span> <?php esc_html_e( 'On Balance Failure', 'kwtsms' ); ?></h3>
 		</div>
 		<div class="kwtsms-settings-card-body">
-		<p style="margin-top:-8px;color:#555;font-size:13px;">
+		<p style="margin-top:-8px;color:var(--kwtsms-text-soft,#555);font-size:13px;">
 			<?php esc_html_e( 'Decides what happens when kwtSMS cannot send an OTP because your SMS credit balance is zero. An admin email is always sent when this condition is first detected.', 'kwtsms' ); ?>
 		</p>
 		<table class="form-table" role="presentation">
@@ -448,7 +449,7 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 							<input type="radio" name="kwtsms_otp_general[balance_failure_mode]" value="allow"
 								<?php checked( $kwtsms_balance_failure_mode, 'allow' ); ?> />
 							<?php esc_html_e( 'Allow login without OTP (password only)', 'kwtsms' ); ?>
-							<p class="description" style="margin-left:24px;color:#d63638;">
+							<p class="description" style="margin-left:24px;color:var(--kwtsms-danger-2,#d63638);">
 								<?php esc_html_e( 'Users bypass OTP and log in with password alone until credits are restored. Choose this only if uninterrupted access is more important than 2FA enforcement.', 'kwtsms' ); ?>
 							</p>
 						</label>
@@ -587,7 +588,7 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 			<h3><span class="dashicons dashicons-admin-site-alt3"></span> <?php esc_html_e( 'IP Rules', 'kwtsms' ); ?></h3>
 		</div>
 		<div class="kwtsms-settings-card-body">
-		<p style="margin-top:-8px;color:#555;font-size:13px;">
+		<p style="margin-top:-8px;color:var(--kwtsms-text-soft,#555);font-size:13px;">
 			<?php esc_html_e( 'One IPv4 or IPv6 address or CIDR per line (e.g. 192.168.1.0/24). Allowlisted IPs skip per-IP rate limiting. Blocklisted IPs receive a silent refusal.', 'kwtsms' ); ?>
 		</p>
 		<table class="form-table" role="presentation">
@@ -630,7 +631,7 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 			<h3><span class="dashicons dashicons-visibility"></span> <?php esc_html_e( 'Proxy and VPN Detection (IPHub)', 'kwtsms' ); ?></h3>
 		</div>
 		<div class="kwtsms-settings-card-body">
-		<p style="margin-top:-8px;color:#555;font-size:13px;">
+		<p style="margin-top:-8px;color:var(--kwtsms-text-soft,#555);font-size:13px;">
 			<?php
 			printf(
 				/* translators: %s: IPHub website link */
@@ -725,7 +726,7 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 						<?php esc_html_e( 'Enable detailed logging for troubleshooting.', 'kwtsms' ); ?>
 					</label>
 					<?php if ( $kwtsms_debug_logging ) : ?>
-					<p class="description" style="color:#d63638;font-weight:600;">
+					<p class="description" style="color:var(--kwtsms-danger-2,#d63638);font-weight:600;">
 						<?php esc_html_e( '⚠ Debug Logging is ON, disable this on production sites.', 'kwtsms' ); ?>
 					</p>
 					<?php endif; ?>
@@ -755,12 +756,12 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 		</div><!-- /#kwtsms-advanced-options -->
 
 		<!-- ===== Advanced Options Toggle ===== -->
-		<div class="kwtsms-advanced-toggle-bar" style="margin:20px 0 4px;padding:12px 16px;background:#f8f8f8;border:1px solid #ddd;border-radius:4px;display:flex;align-items:center;gap:14px;">
+		<div class="kwtsms-advanced-toggle-bar" style="margin:20px 0 4px;padding:12px 16px;background:var(--kwtsms-surface-alt-4,#f8f8f8);border:1px solid var(--kwtsms-border,#ddd);border-radius:4px;display:flex;align-items:center;gap:14px;">
 			<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:13px;margin:0;">
 				<input type="checkbox" id="kwtsms-advanced-toggle" style="width:16px;height:16px;cursor:pointer;margin:0;" />
 				<?php esc_html_e( 'Show Advanced Options', 'kwtsms' ); ?>
 			</label>
-			<span style="color:#888;font-size:12px;"><?php esc_html_e( 'CAPTCHA, Security, IP Rules, Proxy Detection, Developer Tools', 'kwtsms' ); ?></span>
+			<span style="color:var(--kwtsms-text-muted-2,#888);font-size:12px;"><?php esc_html_e( 'CAPTCHA, Security, IP Rules, Proxy Detection, Developer Tools', 'kwtsms' ); ?></span>
 		</div>
 
 
@@ -796,14 +797,14 @@ ob_start();
 	function renderTag(iso2, dial, name) {
 		var span = document.createElement('span');
 		span.className = 'kwtsms-country-tag';
-		span.style.cssText = 'display:inline-flex;align-items:center;background:#f0f0f0;border:1px solid #ccc;border-radius:3px;padding:3px 8px;font-size:13px;';
+		span.style.cssText = 'display:inline-flex;align-items:center;background:var(--kwtsms-surface-sunken,#f0f0f0);border:1px solid var(--kwtsms-border-strong,#ccc);border-radius:3px;padding:3px 8px;font-size:13px;';
 		span.dataset.iso2  = iso2;
 		span.textContent   = name + ' (+' + dial + ')';
 		var btn = document.createElement('button');
 		btn.type      = 'button';
 		btn.className = 'kwtsms-remove-country';
 		btn.dataset.iso2 = iso2;
-		btn.style.cssText = 'background:none;border:none;cursor:pointer;margin-left:6px;color:#dc3232;font-weight:bold;font-size:14px;line-height:1;';
+		btn.style.cssText = 'background:none;border:none;cursor:pointer;margin-left:6px;color:var(--kwtsms-danger,#dc3232);font-weight:bold;font-size:14px;line-height:1;';
 		btn.textContent = '\u00d7';
 		btn.setAttribute( 'aria-label', removeLabel );
 		btn.addEventListener('click', function() {

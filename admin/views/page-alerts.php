@@ -9,6 +9,7 @@
  * @package KwtSMS_OTP
  */
 
+// 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
 defined( 'ABSPATH' ) || exit;
 
 // phpcs:ignore Squiz.PHP.CommentedOutCode.Found -- @var KwtSMS_Admin $this, injected by admin controller.
@@ -77,7 +78,7 @@ $kwtsms_tpl_placeholders = array(
 			<h3><span class="dashicons dashicons-bell"></span> <?php esc_html_e( 'WordPress Event Alerts', 'kwtsms' ); ?></h3>
 		</div>
 		<div class="kwtsms-settings-card-body">
-		<p style="margin-top:0;margin-bottom:16px;color:#555;font-size:13px;">
+		<p style="margin-top:0;margin-bottom:16px;color:var(--kwtsms-text-soft,#555);font-size:13px;">
 			<?php esc_html_e( 'Enable or disable each event alert. Configure the message text in the Templates section below.', 'kwtsms' ); ?>
 		</p>
 		<table class="form-table" role="presentation">
@@ -105,7 +106,7 @@ $kwtsms_tpl_placeholders = array(
 			<h3><span class="dashicons dashicons-edit"></span> <?php esc_html_e( 'SMS Templates', 'kwtsms' ); ?></h3>
 		</div>
 		<div class="kwtsms-settings-card-body">
-		<p style="margin-top:0;margin-bottom:12px;color:#555;font-size:13px;">
+		<p style="margin-top:0;margin-bottom:12px;color:var(--kwtsms-text-soft,#555);font-size:13px;">
 			<?php esc_html_e( 'Customise the SMS message for each event in English and Arabic.', 'kwtsms' ); ?>
 		</p>
 

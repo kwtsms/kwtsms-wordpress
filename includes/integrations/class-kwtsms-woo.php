@@ -12,6 +12,7 @@
  * @package KwtSMS_OTP
  */
 
+// 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -414,7 +415,7 @@ class KwtSMS_Woo {
 		// Check if OTP has already been verified for this session.
 		$session_key = $this->get_checkout_session_key();
 		if ( $session_key && get_transient( self::CHECKOUT_OTP_PREFIX . $session_key ) ) {
-			echo '<p style="color:#46b450;font-weight:600;">' . esc_html__( 'Phone verified', 'kwtsms' ) . '</p>';
+			echo '<p style="color:var(--kwtsms-ok-2,#46b450);font-weight:600;">' . esc_html__( 'Phone verified', 'kwtsms' ) . '</p>';
 			echo '<input type="hidden" name="kwtsms_checkout_verified" value="1" />';
 			return;
 		}
@@ -422,7 +423,9 @@ class KwtSMS_Woo {
 		$token = wp_generate_password( 20, false );
 		$nonce = wp_create_nonce( 'kwtsms_otp_nonce' );
 		?>
-		<div id="kwtsms-checkout-otp" <?php echo $cod_only ? 'data-cod-only="1" ' : ''; ?>style="margin-bottom:20px;padding:16px;border:1px solid #ddd;border-radius:4px;background:#fff8f0;">
+		<?php // 2026-12-06 07:56 +03: public checkout box follows the theme: in a dark OS setting the pale fill becomes transparent and the border a neutral grey, so the theme text colour stays readable. Light look unchanged. #2225 ?>
+		<style>@media (prefers-color-scheme:dark){#kwtsms-checkout-otp{--kwtsms-border:rgba(128,128,128,.55);--kwtsms-brand-soft-4:transparent}}</style>
+		<div id="kwtsms-checkout-otp" <?php echo $cod_only ? 'data-cod-only="1" ' : ''; ?>style="margin-bottom:20px;padding:16px;border:1px solid var(--kwtsms-border,#ddd);border-radius:4px;background:var(--kwtsms-brand-soft-4,#fff8f0);">
 			<h4 style="margin:0 0 8px;"><?php esc_html_e( 'Phone Verification', 'kwtsms' ); ?></h4>
 			<p style="font-size:14px;margin:0 0 10px;"><?php esc_html_e( 'We will send an OTP to your billing phone to verify your order.', 'kwtsms' ); ?></p>
 			<input type="hidden" name="kwtsms_checkout_token" value="<?php echo esc_attr( $token ); ?>" />

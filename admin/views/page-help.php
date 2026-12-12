@@ -9,6 +9,7 @@
  * @package KwtSMS_OTP
  */
 
+// 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
 defined( 'ABSPATH' ) || exit;
 
 // phpcs:ignore Squiz.PHP.CommentedOutCode.Found -- @var KwtSMS_Admin $this, injected by admin controller.
@@ -45,9 +46,9 @@ $kwtsms_content_dir = basename( dirname( $kwtsms_upload_dir['basedir'] ) );
 				<td style="padding:6px 0;width:200px;"><strong><?php esc_html_e( 'API Credentials', 'kwtsms' ); ?></strong></td>
 				<td>
 					<?php if ( $kwtsms_has_credentials ) : ?>
-					<span style="color:#46b450;">&#10003; <?php esc_html_e( 'Configured', 'kwtsms' ); ?></span>
+					<span style="color:var(--kwtsms-ok-2,#46b450);">&#10003; <?php esc_html_e( 'Configured', 'kwtsms' ); ?></span>
 					<?php else : ?>
-					<span style="color:#dc3232;">&#10007; <?php esc_html_e( 'Not configured', 'kwtsms' ); ?></span>,
+					<span style="color:var(--kwtsms-danger,#dc3232);">&#10007; <?php esc_html_e( 'Not configured', 'kwtsms' ); ?></span>,
 					<a href="<?php echo esc_url( admin_url( 'admin.php?page=kwtsms-otp-gateway' ) ); ?>"><?php esc_html_e( 'Go to Gateway Settings ', 'kwtsms' ); ?></a>
 					<?php endif; ?>
 				</td>
@@ -56,9 +57,9 @@ $kwtsms_content_dir = basename( dirname( $kwtsms_upload_dir['basedir'] ) );
 				<td style="padding:6px 0;"><strong><?php esc_html_e( 'Sender ID', 'kwtsms' ); ?></strong></td>
 				<td>
 					<?php if ( $kwtsms_has_sender ) : ?>
-					<span style="color:#46b450;">&#10003; <?php echo esc_html( $kwtsms_settings->get( 'gateway.sender_id', '' ) ); ?></span>
+					<span style="color:var(--kwtsms-ok-2,#46b450);">&#10003; <?php echo esc_html( $kwtsms_settings->get( 'gateway.sender_id', '' ) ); ?></span>
 					<?php else : ?>
-					<span style="color:#dc3232;">&#10007; <?php esc_html_e( 'Not selected', 'kwtsms' ); ?></span>,
+					<span style="color:var(--kwtsms-danger,#dc3232);">&#10007; <?php esc_html_e( 'Not selected', 'kwtsms' ); ?></span>,
 					<a href="<?php echo esc_url( admin_url( 'admin.php?page=kwtsms-otp-gateway' ) ); ?>"><?php esc_html_e( 'Go to Gateway Settings ', 'kwtsms' ); ?></a>
 					<?php endif; ?>
 				</td>
@@ -67,9 +68,9 @@ $kwtsms_content_dir = basename( dirname( $kwtsms_upload_dir['basedir'] ) );
 				<td style="padding:6px 0;"><strong><?php esc_html_e( 'Test Mode', 'kwtsms' ); ?></strong></td>
 				<td>
 					<?php if ( $kwtsms_test_mode ) : ?>
-					<span style="color:#FFA200;font-weight:600;"><?php esc_html_e( 'ON, no real SMS is sent', 'kwtsms' ); ?></span>
+					<span style="color:var(--kwtsms-brand,#FFA200);font-weight:600;"><?php esc_html_e( 'ON, no real SMS is sent', 'kwtsms' ); ?></span>
 					<?php else : ?>
-					<span style="color:#46b450;"><?php esc_html_e( 'OFF, live SMS delivery', 'kwtsms' ); ?></span>
+					<span style="color:var(--kwtsms-ok-2,#46b450);"><?php esc_html_e( 'OFF, live SMS delivery', 'kwtsms' ); ?></span>
 					<?php endif; ?>
 				</td>
 			</tr>
@@ -77,10 +78,10 @@ $kwtsms_content_dir = basename( dirname( $kwtsms_upload_dir['basedir'] ) );
 				<td style="padding:6px 0;"><strong><?php esc_html_e( 'Debug Logging', 'kwtsms' ); ?></strong></td>
 				<td>
 					<?php if ( $kwtsms_debug_logging ) : ?>
-					<span style="color:#FFA200;font-weight:600;"><?php esc_html_e( 'ON', 'kwtsms' ); ?></span>,
+					<span style="color:var(--kwtsms-brand,#FFA200);font-weight:600;"><?php esc_html_e( 'ON', 'kwtsms' ); ?></span>,
 					<a href="<?php echo esc_url( admin_url( 'admin.php?page=kwtsms-otp-logs&tab=debug_log' ) ); ?>"><?php echo esc_html( $kwtsms_content_dir . '/uploads/kwtsms-logs/' ); ?></a>
 					<?php else : ?>
-					<span style="color:#757575;"><?php esc_html_e( 'OFF', 'kwtsms' ); ?></span>,
+					<span style="color:var(--kwtsms-text-gray,#757575);"><?php esc_html_e( 'OFF', 'kwtsms' ); ?></span>,
 					<a href="<?php echo esc_url( admin_url( 'admin.php?page=kwtsms-otp' ) ); ?>"><?php esc_html_e( 'Enable in General Settings ', 'kwtsms' ); ?></a>
 					<?php endif; ?>
 				</td>
@@ -93,11 +94,11 @@ $kwtsms_content_dir = basename( dirname( $kwtsms_upload_dir['basedir'] ) );
 					$kwtsms_bal_updated   = (int) $kwtsms_settings->get( 'gateway.balance_updated_at', 0 );
 					if ( $kwtsms_credentials_verified && null !== $kwtsms_bal_available ) :
 						?>
-					<span style="color:#46b450;font-weight:600;">
+					<span style="color:var(--kwtsms-ok-2,#46b450);font-weight:600;">
 						<?php echo esc_html( number_format( (float) $kwtsms_bal_available, 2 ) ); ?>
 					</span>
 						<?php if ( $kwtsms_bal_updated > 0 ) : ?>
-					<span style="color:#888;font-size:12px;">
+					<span style="color:var(--kwtsms-text-muted-2,#888);font-size:12px;">
 							<?php
 							printf(
 							/* translators: %s: human-readable time difference */
@@ -109,7 +110,7 @@ $kwtsms_content_dir = basename( dirname( $kwtsms_upload_dir['basedir'] ) );
 					<?php endif; ?>
 					, <a href="https://www.kwtsms.com/login/" target="_blank" rel="noopener" style="font-weight:600;"><?php esc_html_e( 'Recharge/Buy credits ', 'kwtsms' ); ?></a>
 					<?php else : ?>
-					<span style="color:#888;"><?php esc_html_e( 'Not available, login on the Gateway page first.', 'kwtsms' ); ?></span>,
+					<span style="color:var(--kwtsms-text-muted-2,#888);"><?php esc_html_e( 'Not available, login on the Gateway page first.', 'kwtsms' ); ?></span>,
 					<a href="<?php echo esc_url( admin_url( 'admin.php?page=kwtsms-otp-gateway' ) ); ?>"><?php esc_html_e( 'Go to Gateway Settings ', 'kwtsms' ); ?></a>
 					<?php endif; ?>
 				</td>
@@ -193,7 +194,7 @@ $kwtsms_content_dir = basename( dirname( $kwtsms_upload_dir['basedir'] ) );
 			<li>
 				<strong><?php esc_html_e( 'Add phone numbers to user profiles', 'kwtsms' ); ?></strong><br>
 				<?php esc_html_e( 'Each user must have a phone number in their profile (Users  Edit User  Phone Number).', 'kwtsms' ); ?>
-				<span style="color:#d63638;font-weight:600;"><?php esc_html_e( 'Without a phone number, 2FA is skipped for that user.', 'kwtsms' ); ?></span>
+				<span style="color:var(--kwtsms-danger-2,#d63638);font-weight:600;"><?php esc_html_e( 'Without a phone number, 2FA is skipped for that user.', 'kwtsms' ); ?></span>
 			</li>
 			<li>
 				<strong><?php esc_html_e( 'Send a test SMS', 'kwtsms' ); ?></strong><br>
@@ -202,7 +203,7 @@ $kwtsms_content_dir = basename( dirname( $kwtsms_upload_dir['basedir'] ) );
 		</ol>
 
 		<!-- ===== Test Mode & Credits ===== -->
-		<div style="background:#fff8e1;border-left:4px solid #FFA200;padding:14px 18px;border-radius:0 4px 4px 0;margin-bottom:24px;font-size:14px;">
+		<div style="background:var(--kwtsms-brand-soft-3,#fff8e1);border-left:4px solid var(--kwtsms-brand,#FFA200);padding:14px 18px;border-radius:0 4px 4px 0;margin-bottom:24px;font-size:14px;">
 			<h3 style="margin-top:0;"><?php esc_html_e( 'Test Mode and Credits: Important', 'kwtsms' ); ?></h3>
 			<p style="margin-top:0;">
 				<?php esc_html_e( 'When Test Mode is ON, messages are queued on the kwtSMS servers but never delivered to the recipient\'s phone.', 'kwtsms' ); ?>
@@ -276,7 +277,7 @@ $kwtsms_content_dir = basename( dirname( $kwtsms_upload_dir['basedir'] ) );
 		<h2><?php esc_html_e( 'How to Collect Phone Numbers from Users', 'kwtsms' ); ?></h2>
 		<p>
 			<?php esc_html_e( 'The plugin sends OTP codes and SMS notifications to the phone number stored in each user\'s profile. Without a phone number on file, 2FA is silently bypassed and no SMS is ever sent to that user.', 'kwtsms' ); ?>
-			<span style="color:#d63638;font-weight:600;"><?php esc_html_e( 'Make sure every user has a phone number before enabling 2FA.', 'kwtsms' ); ?></span>
+			<span style="color:var(--kwtsms-danger-2,#d63638);font-weight:600;"><?php esc_html_e( 'Make sure every user has a phone number before enabling 2FA.', 'kwtsms' ); ?></span>
 		</p>
 		<p><?php esc_html_e( 'Choose the collection method that matches how your users join your site:', 'kwtsms' ); ?></p>
 
@@ -308,7 +309,7 @@ $kwtsms_content_dir = basename( dirname( $kwtsms_upload_dir['basedir'] ) );
 			<li><?php esc_html_e( 'Once saved, 2FA and SMS notifications will work for that user on their next login.', 'kwtsms' ); ?></li>
 		</ol>
 
-		<div style="background:#e7f5ff;border-left:4px solid #72aee6;padding:14px 18px;border-radius:0 4px 4px 0;margin-bottom:24px;font-size:14px;">
+		<div style="background:var(--kwtsms-info-bg,#e7f5ff);border-left:4px solid var(--kwtsms-info-border,#72aee6);padding:14px 18px;border-radius:0 4px 4px 0;margin-bottom:24px;font-size:14px;">
 			<strong><?php esc_html_e( 'Tip: Check who is missing a phone number', 'kwtsms' ); ?></strong><br>
 			<?php esc_html_e( 'Go to Users in the admin, then look for the Phone Number column. Any user showing "-" or a blank value has no phone on file and will bypass 2FA until one is added.', 'kwtsms' ); ?>
 			<a href="<?php echo esc_url( admin_url( 'users.php' ) ); ?>"><?php esc_html_e( 'View all users ', 'kwtsms' ); ?></a>
@@ -322,7 +323,7 @@ $kwtsms_content_dir = basename( dirname( $kwtsms_upload_dir['basedir'] ) );
 		<p>
 			<?php esc_html_e( 'To customise the appearance, you do NOT need a customisation page. Simply add CSS overrides to your theme\'s Additional CSS (Appearance  Customise  Additional CSS) or your child theme\'s style.css. Key selectors:', 'kwtsms' ); ?>
 		</p>
-		<ul style="margin-left:20px;font-size:13px;line-height:2;font-family:monospace;background:#f8f8f8;padding:10px 20px;border:1px solid #ddd;border-radius:4px;">
+		<ul style="margin-left:20px;font-size:13px;line-height:2;font-family:monospace;background:var(--kwtsms-surface-alt-4,#f8f8f8);padding:10px 20px;border:1px solid var(--kwtsms-border,#ddd);border-radius:4px;">
 			<li>.kwtsms-otp-wrap: <?php esc_html_e( 'outer container of OTP entry form', 'kwtsms' ); ?></li>
 			<li>.kwtsms-form-card: <?php esc_html_e( 'white card around the form', 'kwtsms' ); ?></li>
 			<li>.kwtsms-otp-input: <?php esc_html_e( 'the OTP code input field', 'kwtsms' ); ?></li>
@@ -386,8 +387,8 @@ $kwtsms_content_dir = basename( dirname( $kwtsms_upload_dir['basedir'] ) );
 		</ol>
 
 		<!-- KWT-SMS promotional sender ID warning -->
-		<div style="background:#fef0f0;border-left:4px solid #d63638;padding:14px 18px;border-radius:0 4px 4px 0;margin:16px 0 24px;font-size:14px;">
-			<h3 style="margin-top:0;color:#d63638;"><?php esc_html_e( '⛔ KWT-SMS Promotional Sender ID: For Testing Only. Do Not Use in Production', 'kwtsms' ); ?></h3>
+		<div style="background:var(--kwtsms-danger-tint,#fef0f0);border-left:4px solid var(--kwtsms-danger-2,#d63638);padding:14px 18px;border-radius:0 4px 4px 0;margin:16px 0 24px;font-size:14px;">
+			<h3 style="margin-top:0;color:var(--kwtsms-danger-2,#d63638);"><?php esc_html_e( '⛔ KWT-SMS Promotional Sender ID: For Testing Only. Do Not Use in Production', 'kwtsms' ); ?></h3>
 			<p style="margin-top:0;">
 				<?php esc_html_e( 'The shared "KWT-SMS" sender ID is a public promotional channel. It is only suitable for initial testing while you are setting up the plugin. It must not be used in a live production site.', 'kwtsms' ); ?>
 			</p>
@@ -446,19 +447,19 @@ $kwtsms_content_dir = basename( dirname( $kwtsms_upload_dir['basedir'] ) );
 		<h3><?php esc_html_e( 'Users get "Session expired" error', 'kwtsms' ); ?></h3>
 		<p><?php esc_html_e( 'The OTP session is stored as a 15-minute transient. This can be cleared by object cache flushes or plugin conflicts. Check that no caching plugin is clearing transients too aggressively.', 'kwtsms' ); ?></p>
 
-		<h3 style="color:#dc3232;"><?php esc_html_e( '⚠ Admin Lockout: Cannot Receive OTP', 'kwtsms' ); ?></h3>
-		<div style="background:#fff8e1;border-left:4px solid #FFA200;padding:12px 16px;border-radius:0 4px 4px 0;margin-bottom:16px;font-size:14px;">
+		<h3 style="color:var(--kwtsms-danger,#dc3232);"><?php esc_html_e( '⚠ Admin Lockout: Cannot Receive OTP', 'kwtsms' ); ?></h3>
+		<div style="background:var(--kwtsms-brand-soft-3,#fff8e1);border-left:4px solid var(--kwtsms-brand,#FFA200);padding:12px 16px;border-radius:0 4px 4px 0;margin-bottom:16px;font-size:14px;">
 			<p style="margin-top:0;">
 				<?php esc_html_e( 'If your admin account has a phone number set and you cannot receive the OTP (lost phone, changed number, gateway issue), you will be locked out of WordPress. Use one of the emergency bypass methods below.', 'kwtsms' ); ?>
 			</p>
 
 			<p><strong><?php esc_html_e( 'Option 1: Emergency bypass constant (fastest)', 'kwtsms' ); ?></strong></p>
 			<p><?php esc_html_e( 'Add this line to your wp-config.php (before the "stop editing" comment):', 'kwtsms' ); ?></p>
-			<pre style="background:#fff;border:1px solid #ddd;padding:8px 12px;font-size:13px;overflow-x:auto;">define( 'KWTSMS_OTP_DISABLED', true );</pre>
+			<pre style="background:var(--kwtsms-surface,#fff);border:1px solid var(--kwtsms-border,#ddd);padding:8px 12px;font-size:13px;overflow-x:auto;">define( 'KWTSMS_OTP_DISABLED', true );</pre>
 			<p><?php esc_html_e( 'This completely disables all OTP logic. Log in normally, fix your phone number or gateway, then remove the line.', 'kwtsms' ); ?></p>
 
 			<p><strong><?php esc_html_e( 'Option 2: Remove phone via WP-CLI', 'kwtsms' ); ?></strong></p>
-			<pre style="background:#fff;border:1px solid #ddd;padding:8px 12px;font-size:13px;overflow-x:auto;">wp user meta delete &lt;user_id&gt; kwtsms_phone</pre>
+			<pre style="background:var(--kwtsms-surface,#fff);border:1px solid var(--kwtsms-border,#ddd);padding:8px 12px;font-size:13px;overflow-x:auto;">wp user meta delete &lt;user_id&gt; kwtsms_phone</pre>
 			<p><?php esc_html_e( 'Replace &lt;user_id&gt; with your user ID (usually 1 for the first admin). This removes the phone from your account so OTP is skipped on next login.', 'kwtsms' ); ?></p>
 
 			<p><strong><?php esc_html_e( 'Option 3: Disable the plugin via SFTP/FTP', 'kwtsms' ); ?></strong></p>

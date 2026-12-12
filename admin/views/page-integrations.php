@@ -10,6 +10,7 @@
  * @package KwtSMS_OTP
  */
 
+// 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
 defined( 'ABSPATH' ) || exit;
 
 // phpcs:ignore Squiz.PHP.CommentedOutCode.Found -- @var KwtSMS_Admin $this, injected by admin controller.
@@ -72,7 +73,7 @@ $kwtsms_icons = array(
 	</div>
 	<hr class="wp-header-end">
 
-	<p style="max-width:800px;font-size:14px;color:#555;">
+	<p style="max-width:800px;font-size:14px;color:var(--kwtsms-text-soft,#555);">
 		<?php esc_html_e( 'Configure SMS for each supported plugin. Settings pages appear for installed and active plugins only.', 'kwtsms' ); ?>
 	</p>
 
@@ -114,29 +115,29 @@ $kwtsms_icons = array(
 				<td style="padding:14px 16px;vertical-align:middle;">
 					<strong style="font-size:14px;"><?php echo esc_html( $kwtsms_int['label'] ); ?></strong>
 				</td>
-				<td style="color:#555;font-size:13px;padding:14px 16px;vertical-align:middle;line-height:1.5;">
+				<td style="color:var(--kwtsms-text-soft,#555);font-size:13px;padding:14px 16px;vertical-align:middle;line-height:1.5;">
 					<?php echo esc_html( $kwtsms_int['description'] ); ?>
 				</td>
 				<td style="padding:14px 16px;vertical-align:middle;">
 					<?php if ( $kwtsms_int['active'] ) : ?>
-						<span style="color:#00a32a;font-weight:600;">&#10003; <?php esc_html_e( 'Active', 'kwtsms' ); ?></span>
+						<span style="color:var(--kwtsms-ok,#00a32a);font-weight:600;">&#10003; <?php esc_html_e( 'Active', 'kwtsms' ); ?></span>
 					<?php elseif ( $kwtsms_is_installed ) : ?>
 						<span style="color:#b36c00;font-weight:600;">&#9711; <?php esc_html_e( 'Inactive', 'kwtsms' ); ?></span>
 					<?php elseif ( $kwtsms_install_url ) : ?>
-						<a href="<?php echo esc_url( $kwtsms_install_url ); ?>" style="color:#999;text-decoration:none;" title="<?php esc_attr_e( 'View on WordPress.org', 'kwtsms' ); ?>">
+						<a href="<?php echo esc_url( $kwtsms_install_url ); ?>" style="color:var(--kwtsms-text-faint,#999);text-decoration:none;" title="<?php esc_attr_e( 'View on WordPress.org', 'kwtsms' ); ?>">
 							&#10007; <?php esc_html_e( 'Not installed', 'kwtsms' ); ?>
 						</a>
 					<?php else : ?>
-						<span style="color:#999;">&#10007; <?php esc_html_e( 'Not installed', 'kwtsms' ); ?></span>
+						<span style="color:var(--kwtsms-text-faint,#999);">&#10007; <?php esc_html_e( 'Not installed', 'kwtsms' ); ?></span>
 					<?php endif; ?>
 				</td>
 				<td style="padding:14px 16px;vertical-align:middle;">
 					<?php if ( ! $kwtsms_int['active'] ) : ?>
-						<span style="color:#bbb;font-size:12px;"><?php esc_html_e( 'N/A', 'kwtsms' ); ?></span>
+						<span style="color:var(--kwtsms-text-faint-3,#bbb);font-size:12px;"><?php esc_html_e( 'N/A', 'kwtsms' ); ?></span>
 					<?php elseif ( $kwtsms_int['sms_enabled'] ) : ?>
-						<span style="color:#00a32a;font-weight:600;">&#10003; <?php esc_html_e( 'On', 'kwtsms' ); ?></span>
+						<span style="color:var(--kwtsms-ok,#00a32a);font-weight:600;">&#10003; <?php esc_html_e( 'On', 'kwtsms' ); ?></span>
 					<?php else : ?>
-						<span style="color:#d63638;font-weight:600;">&#10007; <?php esc_html_e( 'Off', 'kwtsms' ); ?></span>
+						<span style="color:var(--kwtsms-danger-2,#d63638);font-weight:600;">&#10007; <?php esc_html_e( 'Off', 'kwtsms' ); ?></span>
 					<?php endif; ?>
 				</td>
 				<td style="padding:14px 16px;vertical-align:middle;">

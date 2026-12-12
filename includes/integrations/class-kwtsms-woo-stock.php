@@ -16,6 +16,7 @@
  * @package KwtSMS_OTP
  */
 
+// 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -274,7 +275,9 @@ class KwtSMS_Woo_Stock {
 		$product_id = $product->get_id();
 		$nonce      = wp_create_nonce( 'kwtsms_bis_subscribe' );
 		?>
-		<div id="kwtsms-bis-form" style="margin:16px 0;padding:12px;border:1px solid #ddd;border-radius:4px;">
+		<?php // 2026-12-06 07:56 +03: public back-in-stock box follows the theme: neutral grey border and dark text on the orange button (contrast 9:1 instead of 2:1) in a dark OS setting. Light look unchanged. #2225 ?>
+		<style>@media (prefers-color-scheme:dark){#kwtsms-bis-form{--kwtsms-border:rgba(128,128,128,.55);--kwtsms-on-fill:#1d2327}}</style>
+		<div id="kwtsms-bis-form" style="margin:16px 0;padding:12px;border:1px solid var(--kwtsms-border,#ddd);border-radius:4px;">
 			<p style="margin:0 0 8px;font-weight:600;">
 				<?php esc_html_e( 'Notify me when back in stock', 'kwtsms' ); ?>
 			</p>
@@ -283,7 +286,7 @@ class KwtSMS_Woo_Stock {
 				placeholder="<?php esc_attr_e( 'Phone number', 'kwtsms' ); ?>"
 				style="width:100%;padding:8px;margin-bottom:8px;box-sizing:border-box;" />
 			<button type="button" id="kwtsms-bis-submit"
-				style="background:#FFA200;color:#fff;border:none;padding:8px 16px;border-radius:4px;cursor:pointer;">
+				style="background:var(--kwtsms-brand,#FFA200);color:var(--kwtsms-on-fill,#fff);border:none;padding:8px 16px;border-radius:4px;cursor:pointer;">
 				<?php esc_html_e( 'Notify Me', 'kwtsms' ); ?>
 			</button>
 			<span id="kwtsms-bis-msg" style="display:none;margin-left:8px;font-size:13px;"></span>
@@ -319,7 +322,7 @@ class KwtSMS_Woo_Stock {
 				'.then(function(r){return r.json();})' .
 				'.then(function(res){' .
 					'msg.style.display="inline";' .
-					'msg.style.color=res.success?"#46b450":"#dc3232";' .
+					'msg.style.color=res.success?"var(--kwtsms-ok-2,#46b450)":"var(--kwtsms-danger,#dc3232)";' .
 					'msg.textContent=res.data.message;' .
 				'});' .
 			'});' .

@@ -90,38 +90,53 @@
 	 * This keeps the JS self-contained without requiring an extra HTTP request.
 	 */
 	function injectModalStyles() {
+		// 2026-12-06 07:56 +03: every colour is a --kwtsms-* token on the overlay; light values = the previous literals,
+		// dark values (OS setting, the modal sits on the public site) all >= 4.5:1 text contrast. Why: follow light/dark mode, #2225.
 		var css =
 			'#kwtsms-otp-overlay{' +
+				'--kwtsms-overlay:rgba(0,0,0,.55);--kwtsms-surface:#fff;--kwtsms-text:#434345;--kwtsms-border-strong:#ccc;' +
+				'--kwtsms-brand:#FFA200;--kwtsms-brand-hover-2:#e69100;--kwtsms-on-fill:#fff;--kwtsms-shadow-pop-2:rgba(0,0,0,.22);' +
+				'--kwtsms-surface-sunken:#f0f0f0;--kwtsms-border:#ddd;--kwtsms-danger:#dc3232;--kwtsms-ok-2:#46b450;' +
+				'--kwtsms-input-bg:field;--kwtsms-input-text:fieldtext;' +
+			'}' +
+			'@media (prefers-color-scheme:dark){#kwtsms-otp-overlay{' +
+				'--kwtsms-overlay:rgba(0,0,0,.7);--kwtsms-surface:#1d2327;--kwtsms-text:#e6e6e6;--kwtsms-border-strong:#8c8f94;' +
+				'--kwtsms-on-fill:#1d2327;--kwtsms-shadow-pop-2:rgba(0,0,0,.6);' +
+				'--kwtsms-surface-sunken:#3c434a;--kwtsms-border:#50575e;--kwtsms-danger:#ff8a8a;--kwtsms-ok-2:#6fd37b;' +
+				'--kwtsms-input-bg:#2c3338;--kwtsms-input-text:#e6e6e6;color-scheme:dark;' +
+			'}}' +
+			'#kwtsms-otp-overlay{' +
 				'position:fixed;top:0;left:0;width:100%;height:100%;' +
-				'background:rgba(0,0,0,.55);z-index:99999;' +
+				'background:var(--kwtsms-overlay,rgba(0,0,0,.55));z-index:99999;' +
 				'display:flex;align-items:center;justify-content:center;' +
 			'}' +
 			'#kwtsms-otp-modal{' +
-				'background:#fff;border-radius:6px;padding:28px 32px;' +
-				'max-width:420px;width:92%;box-shadow:0 8px 32px rgba(0,0,0,.22);' +
+				'background:var(--kwtsms-surface,#fff);border-radius:6px;padding:28px 32px;' +
+				'max-width:420px;width:92%;box-shadow:0 8px 32px var(--kwtsms-shadow-pop-2,rgba(0,0,0,.22));' +
 				'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;' +
 			'}' +
-			'#kwtsms-otp-modal h2{margin:0 0 16px;font-size:18px;color:#434345;}' +
-			'#kwtsms-otp-modal p{margin:0 0 12px;color:#434345;font-size:14px;}' +
+			'#kwtsms-otp-modal h2{margin:0 0 16px;font-size:18px;color:var(--kwtsms-text,#434345);}' +
+			'#kwtsms-otp-modal p{margin:0 0 12px;color:var(--kwtsms-text,#434345);font-size:14px;}' +
 			'#kwtsms-otp-modal input[type="tel"],' +
 			'#kwtsms-otp-modal input[type="text"]{' +
 				'width:100%;box-sizing:border-box;padding:10px 12px;' +
-				'border:1px solid #ccc;border-radius:0;font-size:15px;' +
+				'border:1px solid var(--kwtsms-border-strong,#ccc);border-radius:0;font-size:15px;' +
+				'background:var(--kwtsms-input-bg,field);color:var(--kwtsms-input-text,fieldtext);' +
 				'margin-bottom:8px;' +
 			'}' +
-			'#kwtsms-otp-modal input:focus{outline:2px solid #FFA200;border-color:#FFA200;}' +
+			'#kwtsms-otp-modal input:focus{outline:2px solid var(--kwtsms-brand,#FFA200);border-color:var(--kwtsms-brand,#FFA200);}' +
 			'.kwtsms-otp-actions{display:flex;gap:10px;margin-top:14px;}' +
 			'.kwtsms-otp-actions button{' +
 				'flex:1;padding:10px 0;border:none;border-radius:4px;' +
 				'font-size:14px;cursor:pointer;font-weight:600;' +
 			'}' +
-			'#kwtsms-send-btn,#kwtsms-verify-btn{background:#FFA200;color:#fff;}' +
-			'#kwtsms-send-btn:hover,#kwtsms-verify-btn:hover{background:#e69100;}' +
+			'#kwtsms-send-btn,#kwtsms-verify-btn{background:var(--kwtsms-brand,#FFA200);color:var(--kwtsms-on-fill,#fff);}' +
+			'#kwtsms-send-btn:hover,#kwtsms-verify-btn:hover{background:var(--kwtsms-brand-hover-2,#e69100);}' +
 			'#kwtsms-send-btn:disabled,#kwtsms-verify-btn:disabled{opacity:.6;cursor:not-allowed;}' +
-			'.kwtsms-otp-secondary{background:#f0f0f0;color:#434345;}' +
-			'.kwtsms-otp-secondary:hover{background:#ddd;}' +
-			'.kwtsms-otp-error{color:#dc3232;font-size:13px;min-height:18px;margin-bottom:4px;}' +
-			'.kwtsms-otp-success{color:#46b450;font-weight:600;}';
+			'.kwtsms-otp-secondary{background:var(--kwtsms-surface-sunken,#f0f0f0);color:var(--kwtsms-text,#434345);}' +
+			'.kwtsms-otp-secondary:hover{background:var(--kwtsms-border,#ddd);}' +
+			'.kwtsms-otp-error{color:var(--kwtsms-danger,#dc3232);font-size:13px;min-height:18px;margin-bottom:4px;}' +
+			'.kwtsms-otp-success{color:var(--kwtsms-ok-2,#46b450);font-weight:600;}';
 
 		$( '<style id="kwtsms-otp-styles">' ).text( css ).appendTo( 'head' );
 	}

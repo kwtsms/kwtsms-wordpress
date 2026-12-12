@@ -10,9 +10,39 @@
  * brand overrides.  Only structural/layout rules live here.
  */
 
+/* 2026-12-06 07:55 +03: colour tokens, light values = the previous literals. wp-login.php is a core screen and core has no dark mode (WP 7.1.5), so no dark block here. Why: theme tokens, #2225 */
+:root {
+	--kwtsms-border: #ddd;
+	--kwtsms-border-faint: #eee;
+	--kwtsms-border-faint-2: #e4e4e4;
+	--kwtsms-brand: #FFA200;
+	--kwtsms-brand-dark-2: #c07e00;
+	--kwtsms-brand-dark-3: #b06e00;
+	--kwtsms-brand-hover: #e09200;
+	--kwtsms-brand-ring: rgba(255,162,0,0.18);
+	--kwtsms-brand-ring-2: rgba(255,162,0,0.25);
+	--kwtsms-brand-soft-5: #fff6e6;
+	--kwtsms-danger: #dc3232;
+	--kwtsms-danger-text: #a0201e;
+	--kwtsms-danger-tint: #fef0f0;
+	--kwtsms-link: var(--wp-admin-theme-color, #2271b1);
+	--kwtsms-ok-2: #46b450;
+	--kwtsms-ok-text: #2a7a2f;
+	--kwtsms-ok-tint-2: #edfbee;
+	--kwtsms-on-fill: #fff;
+	--kwtsms-shadow-card: rgba(0,0,0,0.13);
+	--kwtsms-shadow-card-2: rgba(0,0,0,0.12);
+	--kwtsms-surface: #fff;
+	--kwtsms-surface-alt-3: #f7f7f7;
+	--kwtsms-surface-page: #f0f0f1;
+	--kwtsms-surface-sunken: #f0f0f0;
+	--kwtsms-text-faint-2: #aaa;
+	--kwtsms-text-soft-2: #666;
+}
+
 /* Base reset / body: no font or colour overrides; WP handles these */
 body.login {
-	background: #f0f0f1;
+	background: var(--kwtsms-surface-page,#f0f0f1);
 }
 
 /* Login box */
@@ -27,9 +57,9 @@ body.login {
    ========================================================================= */
 
 .kwtsms-otp-box {
-	background: #fff;
+	background: var(--kwtsms-surface,#fff);
 	border-radius: 4px;
-	box-shadow: 0 1px 3px rgba(0,0,0,0.13);
+	box-shadow: 0 1px 3px var(--kwtsms-shadow-card,rgba(0,0,0,0.13));
 	padding: 28px 32px;
 	margin-top: 0;
 }
@@ -43,7 +73,7 @@ body.login {
 
 .kwtsms-otp-desc {
 	font-size: 14px;
-	color: #666;
+	color: var(--kwtsms-text-soft-2,#666);
 	text-align: center;
 	margin: 0 0 20px;
 	line-height: 1.5;
@@ -54,9 +84,9 @@ body.login {
    ========================================================================= */
 
 .kwtsms-otp-error {
-	background: #fef0f0;
-	border-left: 4px solid #dc3232;
-	color: #a0201e;
+	background: var(--kwtsms-danger-tint,#fef0f0);
+	border-left: 4px solid var(--kwtsms-danger,#dc3232);
+	color: var(--kwtsms-danger-text,#a0201e);
 	padding: 10px 14px;
 	border-radius: 0 3px 3px 0;
 	margin-bottom: 16px;
@@ -65,9 +95,9 @@ body.login {
 }
 
 .kwtsms-otp-success {
-	background: #edfbee;
-	border-left: 4px solid #46b450;
-	color: #2a7a2f;
+	background: var(--kwtsms-ok-tint-2,#edfbee);
+	border-left: 4px solid var(--kwtsms-ok-2,#46b450);
+	color: var(--kwtsms-ok-text,#2a7a2f);
 	padding: 10px 14px;
 	border-radius: 0 3px 3px 0;
 	margin-bottom: 16px;
@@ -91,14 +121,14 @@ body.login {
 	font-family: monospace;
 	letter-spacing: 0.2em;
 	padding: 12px;
-	border: 2px solid #ddd;
+	border: 2px solid var(--kwtsms-border,#ddd);
 	border-radius: 0;
-	background: #fff;
+	background: var(--kwtsms-surface,#fff);
 	transition: border-color 0.15s;
 }
 
 .kwtsms-code-input:focus {
-	border-color: #aaa !important;
+	border-color: var(--kwtsms-text-faint-2,#aaa) !important;
 	box-shadow: none !important;
 	outline: none;
 }
@@ -133,30 +163,30 @@ body.login {
 }
 
 /* =========================================================================
-   Brand colours: kwtsms orange (#FFA200)
+   Brand colours: kwtsms orange (var(--kwtsms-brand,#FFA200))
    Override WP default blue on our custom login pages only.
    ========================================================================= */
 
 .login .kwtsms-btn.button-primary,
 .login input[type="submit"].kwtsms-btn {
-	background: #FFA200;
-	border-color: #e09200 #c07e00 #c07e00;
-	color: #fff;
-	box-shadow: 0 1px 0 #c07e00;
+	background: var(--kwtsms-brand,#FFA200);
+	border-color: var(--kwtsms-brand-hover,#e09200) var(--kwtsms-brand-dark-2,#c07e00) var(--kwtsms-brand-dark-2,#c07e00);
+	color: var(--kwtsms-on-fill,#fff);
+	box-shadow: 0 1px 0 var(--kwtsms-brand-dark-2,#c07e00);
 	text-shadow: none;
 }
 
 .login .kwtsms-btn.button-primary:hover,
 .login input[type="submit"].kwtsms-btn:hover {
-	background: #e09200;
-	border-color: #b06e00;
-	color: #fff;
+	background: var(--kwtsms-brand-hover,#e09200);
+	border-color: var(--kwtsms-brand-dark-3,#b06e00);
+	color: var(--kwtsms-on-fill,#fff);
 }
 
 .login .kwtsms-btn.button-primary:focus,
 .login input[type="submit"].kwtsms-btn:focus {
-	border-color: #b06e00;
-	box-shadow: 0 0 0 2px rgba(255,162,0,0.25);
+	border-color: var(--kwtsms-brand-dark-3,#b06e00);
+	box-shadow: 0 0 0 2px var(--kwtsms-brand-ring-2,rgba(255,162,0,0.25));
 	outline: none;
 }
 
@@ -172,7 +202,7 @@ body.login {
 .kwtsms-resend-btn {
 	background: transparent;
 	border: none;
-	color: #FFA200;
+	color: var(--kwtsms-brand,#FFA200);
 	cursor: pointer;
 	font-size: 14px;
 	padding: 0;
@@ -181,11 +211,11 @@ body.login {
 }
 
 .kwtsms-resend-btn:hover:not(:disabled) {
-	color: #c07e00;
+	color: var(--kwtsms-brand-dark-2,#c07e00);
 }
 
 .kwtsms-resend-btn:disabled {
-	color: #aaa;
+	color: var(--kwtsms-text-faint-2,#aaa);
 	cursor: default;
 	text-decoration: none;
 }
@@ -193,7 +223,7 @@ body.login {
 .kwtsms-resend-msg {
 	display: block;
 	font-size: 13px;
-	color: #46b450;
+	color: var(--kwtsms-ok-2,#46b450);
 	margin-top: 6px;
 	min-height: 18px;
 }
@@ -209,7 +239,7 @@ body.login {
 }
 
 .kwtsms-back-link a {
-	color: #2271b1;
+	color: var(--kwtsms-link,#2271b1);
 	text-decoration: none;
 }
 
@@ -227,17 +257,17 @@ body.login {
 	box-sizing: border-box;
 	padding: 11px 14px;
 	font-size: 15px;
-	border: 1px solid #ddd;
+	border: 1px solid var(--kwtsms-border,#ddd);
 	border-radius: 0;
-	background: #fff;
+	background: var(--kwtsms-surface,#fff);
 	margin-bottom: 14px;
 	line-height: 1.4;
 }
 
 #login .input:focus {
-	border-color: #FFA200;
+	border-color: var(--kwtsms-brand,#FFA200);
 	outline: none;
-	box-shadow: 0 0 0 2px rgba(255,162,0,0.18);
+	box-shadow: 0 0 0 2px var(--kwtsms-brand-ring,rgba(255,162,0,0.18));
 }
 
 /* =========================================================================
@@ -248,7 +278,7 @@ body.login {
 .kwtsms-phone-group {
 	display: flex;
 	margin-bottom: 16px;
-	border: 1px solid #ddd;
+	border: 1px solid var(--kwtsms-border,#ddd);
 	border-radius: 0;
 	overflow: visible;
 	align-items: stretch;
@@ -256,8 +286,8 @@ body.login {
 }
 
 .kwtsms-phone-group:focus-within {
-	border-color: #FFA200;
-	box-shadow: 0 0 0 2px rgba(255,162,0,0.18);
+	border-color: var(--kwtsms-brand,#FFA200);
+	box-shadow: 0 0 0 2px var(--kwtsms-brand-ring,rgba(255,162,0,0.18));
 }
 
 .kwtsms-dial-wrap {
@@ -271,9 +301,9 @@ body.login {
 	width: 110px;
 	padding: 0 10px;
 	border: 0;
-	border-right: 1px solid #e4e4e4;
+	border-right: 1px solid var(--kwtsms-border-faint-2,#e4e4e4);
 	border-radius: 0;
-	background: #f7f7f7;
+	background: var(--kwtsms-surface-alt-3,#f7f7f7);
 	cursor: pointer;
 	font-size: 14px;
 	white-space: nowrap;
@@ -287,12 +317,12 @@ body.login {
 }
 
 .kwtsms-dial-trigger:hover {
-	background: #f0f0f0;
+	background: var(--kwtsms-surface-sunken,#f0f0f0);
 }
 
 .kwtsms-dial-trigger:focus {
 	outline: none;
-	background: #f0f0f0;
+	background: var(--kwtsms-surface-sunken,#f0f0f0);
 }
 
 .kwtsms-dial-arrow {
@@ -306,9 +336,9 @@ body.login {
 	top: calc(100% + 2px);
 	left: -1px;
 	z-index: 9999;
-	background: #fff;
-	border: 1px solid #ddd;
-	box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+	background: var(--kwtsms-surface,#fff);
+	border: 1px solid var(--kwtsms-border,#ddd);
+	box-shadow: 0 6px 16px var(--kwtsms-shadow-card-2,rgba(0,0,0,0.12));
 	width: 272px;
 	border-radius: 0 0 4px 4px;
 }
@@ -319,10 +349,10 @@ body.login {
 	box-sizing: border-box;
 	padding: 9px 12px;
 	border: 0;
-	border-bottom: 1px solid #eee;
+	border-bottom: 1px solid var(--kwtsms-border-faint,#eee);
 	font-size: 13px;
 	outline: none;
-	background: #fff;
+	background: var(--kwtsms-surface,#fff);
 }
 
 .kwtsms-dial-dropdown ul {
@@ -342,7 +372,7 @@ body.login {
 
 .kwtsms-dial-dropdown li:hover,
 .kwtsms-dial-dropdown li.is-focused {
-	background: #fff6e6;
+	background: var(--kwtsms-brand-soft-5,#fff6e6);
 }
 
 /* Number input inside the phone group: no individual border.
@@ -376,7 +406,7 @@ html[lang^="ar"] .kwtsms-otp-box {
 html[dir="rtl"] .kwtsms-otp-error,
 html[lang^="ar"] .kwtsms-otp-error {
 	border-left: none;
-	border-right: 4px solid #dc3232;
+	border-right: 4px solid var(--kwtsms-danger,#dc3232);
 }
 
 html[dir="rtl"] .kwtsms-back-link,

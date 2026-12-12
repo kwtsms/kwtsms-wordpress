@@ -7,6 +7,7 @@
  * No jQuery dependency: uses vanilla JS only (lighter for login page).
  */
 
+// 2026-12-06 07:56 +03: colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged, no dark in wp-admin/wp-login (core has none). Why: theme tokens, #2225
 ( function () {
 	'use strict';
 
@@ -220,14 +221,14 @@
 					msgSpan.textContent = resp.data && resp.data.message
 						? resp.data.message
 						: 'A new code has been sent.';
-					msgSpan.style.color = '#46b450';
+					msgSpan.style.color = 'var(--kwtsms-ok-2,#46b450)';
 				}
 				startCountdown();
 			} else {
 				const msg = resp.data && resp.data.message ? resp.data.message : 'Could not resend. Please try again.';
 				if ( msgSpan ) {
 					msgSpan.textContent = msg;
-					msgSpan.style.color = '#dc3232';
+					msgSpan.style.color = 'var(--kwtsms-danger,#dc3232)';
 				}
 				btn.disabled = false;
 				btn.textContent = getLabel( 'Resend code' );
@@ -236,7 +237,7 @@
 		.catch( function () {
 			if ( msgSpan ) {
 				msgSpan.textContent = 'Network error. Please try again.';
-				msgSpan.style.color = '#dc3232';
+				msgSpan.style.color = 'var(--kwtsms-danger,#dc3232)';
 			}
 			btn.disabled = false;
 			btn.textContent = getLabel( 'Resend code' );
