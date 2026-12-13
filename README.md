@@ -49,7 +49,7 @@ kwtSMS is a Kuwaiti SMS gateway trusted by top businesses to deliver messages an
 
 ### Option 2: Upload via WordPress Admin
 
-1. Download the latest `kwtsms.zip` from the [Releases page](https://github.com/kwtsms/kwtsms-wordpress/releases).
+1. Download the latest `wp-kwtsms-<version>.zip` from the [Releases page](https://github.com/kwtsms/kwtsms-wordpress/releases).
 2. In your WordPress dashboard, go to **Plugins → Add New Plugin → Upload Plugin**.
 3. Choose the downloaded `.zip` file and click **Install Now**.
 4. Click **Activate Plugin**.
@@ -57,7 +57,7 @@ kwtSMS is a Kuwaiti SMS gateway trusted by top businesses to deliver messages an
 ### Option 3: WP-CLI
 
 ```bash
-wp plugin install https://github.com/kwtsms/kwtsms-wordpress/releases/latest/download/kwtsms.zip --activate
+wp plugin install kwtsms --activate
 ```
 
 ### Initial Setup
