@@ -152,8 +152,10 @@ class KwtSMS_Woo_Cart {
 		global $wpdb;
 		// One run at a time: two WP-cron runs started together would read the same carts.
 		// GET_LOCK with no wait: 0 = another run holds it; NULL (no MySQL) = run without it.
+		// Lock names are server-wide in MySQL, so they carry the table prefix of this site.
+		$run_name = $wpdb->prefix . 'kwtsms_cart_run';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$run_lock = $wpdb->get_var( "SELECT GET_LOCK('kwtsms_cart_run', 0)" );
+		$run_lock = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $run_name ) );
 		if ( '0' === (string) $run_lock ) {
 			$this->plugin->api->write_debug_log( 'cart_abandon', 'Skipped cart recovery run: another run is in progress' );
 			return;
@@ -163,7 +165,7 @@ class KwtSMS_Woo_Cart {
 		} finally {
 			if ( '1' === (string) $run_lock ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-				$wpdb->query( "SELECT RELEASE_LOCK('kwtsms_cart_run')" );
+				$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $run_name ) );
 			}
 		}
 	}
@@ -312,14 +314,15 @@ class KwtSMS_Woo_Cart {
 	 */
 	private function with_cart_lock( callable $callback ) {
 		global $wpdb;
+		$lock_name = $wpdb->prefix . 'kwtsms_cart_lock'; // Per site: MySQL lock names are server-wide.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$locked = $wpdb->get_var( "SELECT GET_LOCK('kwtsms_cart_lock', 5)" );
+		$locked = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $lock_name ) );
 		try {
 			$callback();
 		} finally {
 			if ( '1' === (string) $locked ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-				$wpdb->query( "SELECT RELEASE_LOCK('kwtsms_cart_lock')" );
+				$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock_name ) );
 			}
 		}
 	}
