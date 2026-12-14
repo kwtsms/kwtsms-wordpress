@@ -744,6 +744,7 @@ class KwtSMS_API {
 	 *
 	 * Logic (timestamp first, then balance):
 	 *   1. Read cached timestamp. If null or older than 24h, refresh via live API.
+	 *      After a refresh try, the next one waits 15 minutes.
 	 *   2. After refresh (or if fresh), read the balance value.
 	 *   3. If balance > 0, allow. If balance <= 0, block with recharge message.
 	 *
@@ -756,7 +757,9 @@ class KwtSMS_API {
 		// ── Step 1: Check timestamp, refresh if stale ────────────────────────
 		$is_stale = ( null === $updated_at ) || ( ( time() - (int) $updated_at ) > DAY_IN_SECONDS );
 
-		if ( $is_stale ) {
+		if ( $is_stale && false === get_transient( 'kwtsms_balance_refresh_tried' ) ) {
+			// After a refresh try, the next one waits 15 minutes, so a failing refresh does not call the balance API on every send.
+			set_transient( 'kwtsms_balance_refresh_tried', 1, 15 * MINUTE_IN_SECONDS );
 			$live = $this->get_balance();
 			if ( ! is_wp_error( $live ) ) {
 				self::update_saved_balance( $live['available'], $live['purchased'] );
@@ -764,6 +767,8 @@ class KwtSMS_API {
 				$gw = get_option( 'kwtsms_otp_gateway', array() );
 			}
 			// If API unreachable, fall through to use whatever cached value exists.
+		} elseif ( $is_stale ) {
+			$this->write_debug_log( 'balance', 'Saved balance is older than 24h; last refresh try was less than 15 minutes ago, using the saved value.' );
 		}
 
 		// ── Step 2: Use the (now-current) cached balance ─────────────────────
