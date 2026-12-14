@@ -156,9 +156,15 @@ class KwtSMS_Woo_Cart {
 					return;
 				}
 
+				// No template: leave every cart untouched so it is sent once a template is saved.
+				$templates = $this->plugin->settings->get_all_integration_templates();
+				if ( empty( $templates['woo_tpl_cart_abandon']['en'] ) ) {
+					$this->plugin->api->write_debug_log( 'cart_abandon', 'Skipped cart recovery run: template empty or missing' );
+					return;
+				}
+
 				$delay_minutes = (int) $this->plugin->settings->get( 'integrations.woo_cart_abandon_delay', 60 );
 				$cutoff        = time() - ( $delay_minutes * MINUTE_IN_SECONDS );
-				$changed       = false;
 
 				foreach ( $carts as &$cart ) {
 					if ( $cart['sms_sent'] || $cart['recovered'] ) {
@@ -168,17 +174,16 @@ class KwtSMS_Woo_Cart {
 						continue; // Not yet old enough.
 					}
 
-					$sent = $this->send_recovery_sms( $cart );
-					if ( $sent ) {
-						$cart['sms_sent'] = true;
-						$changed          = true;
+					// Mark and save before the send: if the request times out after it reached
+					// the gateway, the next run must not send the same reminder again.
+					$cart['sms_sent'] = true;
+					update_option( self::CARTS_OPTION, wp_json_encode( $carts ), false );
+
+					if ( ! $this->send_recovery_sms( $cart ) ) {
+						$this->plugin->api->write_debug_log( 'cart_abandon', 'Cart recovery SMS not sent for phone ' . $cart['phone'] . '; it is not retried' );
 					}
 				}
 				unset( $cart );
-
-				if ( $changed ) {
-					update_option( self::CARTS_OPTION, wp_json_encode( $carts ), false );
-				}
 			}
 		);
 	}
