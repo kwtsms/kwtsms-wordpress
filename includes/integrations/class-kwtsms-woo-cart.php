@@ -149,6 +149,29 @@ class KwtSMS_Woo_Cart {
 	 * Cron job: scan records, send SMS to carts abandoned beyond the delay.
 	 */
 	public function process_abandoned_carts() {
+		global $wpdb;
+		// One run at a time: two WP-cron runs started together would read the same carts.
+		// GET_LOCK with no wait: 0 = another run holds it; NULL (no MySQL) = run without it.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$run_lock = $wpdb->get_var( "SELECT GET_LOCK('kwtsms_cart_run', 0)" );
+		if ( '0' === (string) $run_lock ) {
+			$this->plugin->api->write_debug_log( 'cart_abandon', 'Skipped cart recovery run: another run is in progress' );
+			return;
+		}
+		try {
+			$this->run_abandoned_carts();
+		} finally {
+			if ( '1' === (string) $run_lock ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$wpdb->query( "SELECT RELEASE_LOCK('kwtsms_cart_run')" );
+			}
+		}
+	}
+
+	/**
+	 * One recovery run over the saved carts (called by process_abandoned_carts under the run lock).
+	 */
+	private function run_abandoned_carts() {
 		$this->with_cart_lock(
 			function () {
 				$carts = $this->get_carts();
@@ -180,7 +203,7 @@ class KwtSMS_Woo_Cart {
 					update_option( self::CARTS_OPTION, wp_json_encode( $carts ), false );
 
 					if ( ! $this->send_recovery_sms( $cart ) ) {
-						$this->plugin->api->write_debug_log( 'cart_abandon', 'Cart recovery SMS not sent for phone ' . $cart['phone'] . '; it is not retried' );
+						$this->plugin->api->write_debug_log( 'cart_abandon', 'Cart recovery SMS not sent for phone ***' . substr( (string) $cart['phone'], -3 ) . '; it is not retried' );
 					}
 				}
 				unset( $cart );
