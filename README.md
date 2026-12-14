@@ -124,7 +124,7 @@ Need a specific plugin supported? [Open an issue](https://github.com/kwtsms/kwts
 
 ### Balance & Gateway
 - Account balance displayed on Gateway and Help pages without re-verifying credentials
-- Pre-send balance check: warns before sending if credits are zero
+- Pre-send balance check on the saved balance (refreshed once a day, no API call per send): warns before sending if credits are zero
 - Test phone country code validation with hint text
 - Test Mode: SMS is queued but never delivered. Credits are deducted; recover them by deleting queued messages from your kwtSMS dashboard. Read the OTP code in your kwtSMS account under Queue.
 
