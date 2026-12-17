@@ -1,7 +1,7 @@
 /**
  * kwtSMS: Admin Styles
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
  *
  * Brand tokens:
  *   Primary:   #FFA200  (orange)
@@ -11,7 +11,7 @@
  *   Font head: Montserrat, sans-serif
  */
 
-/* 2026-12-06 07:55 +03: colour tokens, light values = the previous literals (no dark mode inside wp-admin: WP 7.1.5 has none). Why: theme tokens, #2225 */
+/* colour tokens, light values = the previous literals (no dark mode inside wp-admin: WP 7.1.5 has none). Why: theme tokens */
 :root {
 	--kwtsms-accent: #5b3fd3;
 	--kwtsms-accent-border: #d4c5ff;

@@ -2,7 +2,7 @@
 /**
  * Admin View: Logs Page: SMS History + OTP Attempts.
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
  *
  * Tab 1, SMS History: full unredacted send log (phone + message).
  * Tab 2, OTP Attempts: verification events with IP, action, and result.
@@ -12,7 +12,7 @@
  * @package KwtSMS_OTP
  */
 
-// 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
+// inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens
 defined( 'ABSPATH' ) || exit;
 
 // phpcs:ignore Squiz.PHP.CommentedOutCode.Found -- @var KwtSMS_Admin $this, injected by admin controller.
@@ -31,12 +31,12 @@ $kwtsms_items_per_page = 20;
 // NOTE: download/clear/export handlers are registered on admin_init in KwtSMS_Admin::handle_log_exports()
 // so that Content-Type headers can be sent before any HTML output.
 $kwtsms_uploads_dir      = wp_upload_dir();
-$kwtsms_debug_log_path   = KwtSMS_API::debug_log_path(); // 2026-11-11 12:51 +03: random name, security fix.
+$kwtsms_debug_log_path   = KwtSMS_API::debug_log_path(); // random name, security fix.
 $kwtsms_debug_logging_on = (bool) $this->plugin->settings->get( 'general.debug_logging', 0 );
 $kwtsms_debug_log_exists = $kwtsms_debug_log_path && file_exists( $kwtsms_debug_log_path );
 $kwtsms_show_debug_tab   = $kwtsms_debug_logging_on && $kwtsms_debug_log_exists;
-// 2026-11-12 12:21 +03: ?tab=debug_log while the Debug Log tab is hidden (logging off or no file) showed an empty
-// panel with no active tab; fall back to SMS History, task wp-debuglog-tab.
+// ?tab=debug_log while the Debug Log tab is hidden (logging off or no file) showed an empty
+// panel with no active tab; fall back to SMS History.
 if ( 'debug_log' === $kwtsms_active_tab && ! $kwtsms_show_debug_tab ) {
 	$kwtsms_active_tab = 'sms_history';
 }

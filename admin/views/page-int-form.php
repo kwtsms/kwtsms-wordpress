@@ -31,7 +31,7 @@ $kwtsms_configs = array(
 		'tpl_key'      => 'cf7_confirmation',
 		'placeholders' => '{site_name}, {form_name}',
 		'tip'          => __( 'Setup tip: add a tel field named kwtsms_phone to your CF7 form:', 'kwtsms' ),
-		// 2026-11-05 11:21 +03: placeholder 965XXXXXXXX replaces a real person's number, int-testnumber.
+		// placeholder 965XXXXXXXX replaces a real person's number.
 		'tip_code'     => '[tel kwtsms_phone placeholder "e.g. 965XXXXXXXX"]',
 	),
 	'wpforms' => array(

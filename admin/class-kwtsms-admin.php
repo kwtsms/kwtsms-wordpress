@@ -2,7 +2,7 @@
 /**
  * Admin Controller: menus, settings registration, admin notices.
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
  *
  * Registers three subpages under a top-level "kwtSMS" menu:
  *   - General Settings  (OTP behaviour, CAPTCHA)
@@ -15,7 +15,7 @@
  * @package KwtSMS_OTP
  */
 
-// 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
+// inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -61,7 +61,7 @@ class KwtSMS_Admin {
 		add_action( 'admin_init', array( $this, 'handle_log_exports' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'admin_notices', array( $this, 'show_admin_notices' ) );
-		// 2026-11-11 21:02 +03: per-user dismissal of the stricter-login notice, task wp-363.
+		// per-user dismissal of the stricter-login notice.
 		add_action( 'admin_init', array( $this, 'maybe_dismiss_strict_login_notice' ) );
 		add_action( 'wp_dashboard_setup', array( $this, 'register_dashboard_widget' ) );
 		add_filter( 'get_user_option_meta-box-order_dashboard', array( $this, 'force_widget_side_column' ) );
@@ -417,10 +417,10 @@ class KwtSMS_Admin {
 			'ip_allowlist'          => $this->sanitize_ip_list( wp_unslash( $raw['ip_allowlist'] ?? '' ) ),
 			'ip_blocklist'          => $this->sanitize_ip_list( wp_unslash( $raw['ip_blocklist'] ?? '' ) ),
 			'otp_required_roles'    => $otp_required_roles,
-			// 2026-11-11 20:43 +03: users in required roles without a phone: block or allow, task wp-363.
-			// 2026-11-11 21:02 +03: a missing or unknown value keeps what is stored (never flips the
+			// users in required roles without a phone: block or allow.
+			// a missing or unknown value keeps what is stored (never flips the
 			// upgrade value); the checkbox below counts as unticked only when this form posted the
-			// radio next to it, task wp-363.
+			// radio next to it.
 			'no_phone_action'       => in_array( $raw['no_phone_action'] ?? '', array( 'block', 'allow' ), true )
 				? $raw['no_phone_action']
 				: $this->plugin->settings->get( 'general.no_phone_action', 'allow' ),
@@ -637,7 +637,7 @@ class KwtSMS_Admin {
 			return array();
 		}
 
-		// 2026-11-05 19:07 +03: checkout_otp added so the Templates page can save it, wp-otp-template.
+		// checkout_otp added so the Templates page can save it.
 		$sanitized    = array();
 		$allowed_keys = array( 'login_otp', 'checkout_otp', 'reset_otp', 'welcome_sms' );
 
@@ -953,7 +953,7 @@ class KwtSMS_Admin {
 					'{total}'          => '10.000 KWD',
 					'{tracking}'       => 'TRK123456',
 					'{form_name}'      => 'Contact Form',
-					// 2026-11-05 11:21 +03: same-length placeholder instead of a real-looking Kuwait number, int-testnumber.
+					// same-length placeholder instead of a real-looking Kuwait number.
 					'{phone}'          => '965XXXXXXXX',
 				),
 				'strings'               => array(
@@ -1015,11 +1015,11 @@ class KwtSMS_Admin {
 			return;
 		}
 
-		// 2026-11-11 21:02 +03: upgrade notice about stricter login settings, task wp-363.
+		// upgrade notice about stricter login settings.
 		$this->render_strict_login_notice( false );
 	}
 
-	// 2026-11-11 21:02 +03: notice for upgraded sites that stricter login settings exist, task wp-363.
+	// notice for upgraded sites that stricter login settings exist.
 	// Shown only when: the upgrade stored the 3.6.2 values (option kwtsms_otp_strict_notice), either
 	// setting still has its 3.6.2 value, the user can manage the plugin settings, and this user has
 	// not dismissed it (user meta kwtsms_strict_notice_dismissed).
@@ -1103,7 +1103,7 @@ class KwtSMS_Admin {
 		$se_html = str_replace( "class='notice ", "class='notice inline ", $se_html );
 		echo wp_kses_post( $se_html );
 
-		// 2026-11-11 21:02 +03: upgrade notice about stricter login settings, task wp-363.
+		// upgrade notice about stricter login settings.
 		$this->render_strict_login_notice( true );
 
 		// Notice: site is not HTTPS; suppressed on localhost/127.0.0.1 dev environments.
@@ -1240,9 +1240,9 @@ class KwtSMS_Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You do not have permission to access this page.', 'kwtsms' ) );
 		}
-		// 2026-11-11 20:53 +03: tab and paged read from $_GET with sanitize_key/absint instead of
+		// tab and paged read from $_GET with sanitize_key/absint instead of
 		// parsing REQUEST_URI by hand. They only pick which list and page to show (no state change,
-		// manage_options checked above), so there is no nonce, task wp-363.
+		// manage_options checked above), so there is no nonce.
 		$valid_tabs          = array( 'sms_history', 'attempt_log', 'debug_log' );
 		$kwtsms_active_tab   = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'sms_history'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view selection.
 		$kwtsms_active_tab   = in_array( $kwtsms_active_tab, $valid_tabs, true ) ? $kwtsms_active_tab : 'sms_history';
@@ -1473,7 +1473,7 @@ class KwtSMS_Admin {
 		WP_Filesystem();
 
 		$kwtsms_uploads   = wp_upload_dir();
-		$debug_log_path   = KwtSMS_API::debug_log_path(); // 2026-11-11 12:51 +03: random name, security fix.
+		$debug_log_path   = KwtSMS_API::debug_log_path(); // random name, security fix.
 		$debug_logging_on = (bool) $this->plugin->settings->get( 'general.debug_logging', 0 );
 		$debug_log_exists = $debug_log_path && $wp_filesystem->exists( $debug_log_path );
 		$show_debug_tab   = $debug_logging_on && $debug_log_exists;

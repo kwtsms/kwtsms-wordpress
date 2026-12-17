@@ -2,7 +2,7 @@
 /**
  * OTP Login: 2FA and Passwordless flows.
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
  *
  * 2FA Flow:
  *   1. authenticate filter (priority 30): intercepts validated WP_User,
@@ -111,13 +111,13 @@ class KwtSMS_Login_OTP {
 		$phone = get_user_meta( $user->ID, 'kwtsms_phone', true );
 
 		// If user has no phone, honour admin setting for bypass.
-		// 2026-11-11 20:43 +03: setting general.no_phone_action. 'block' (default, also on upgrade)
+		// setting general.no_phone_action. 'block' (default, also on upgrade)
 		// stops the login with a message to contact the site admin; 'allow' keeps the old login
 		// without OTP. While the gateway has no username, password or Sender ID, OTP is not active
 		// yet (a send would fail with no credentials and the login goes on), so the user is let in
-		// as before; this keeps a fresh install from locking out its own users, task wp-363.
+		// as before; this keeps a fresh install from locking out its own users.
 		if ( empty( $phone ) ) {
-			// 2026-11-11 21:02 +03: fallback is the 3.6.2 behaviour; fresh installs store 'block', task wp-363.
+			// fallback is the 3.6.2 behaviour; fresh installs store 'block'.
 			$no_phone_action = $this->plugin->settings->get( 'general.no_phone_action', 'allow' );
 			$gateway_ready   = '' !== (string) $this->plugin->settings->get( 'gateway.api_username', '' )
 				&& '' !== (string) $this->plugin->settings->get( 'gateway.api_password', '' )
@@ -310,7 +310,7 @@ class KwtSMS_Login_OTP {
 		}
 
 		if ( 'kwtsms_passwordless' === $kwtsms_action ) {
-			// 2026-11-11 12:43 +03: security fix (platform audit). The passwordless screen and
+			// security fix (platform audit). The passwordless screen and
 			// its POST handler answered on every site, whatever the OTP mode. Serve them only when the
 			// admin chose passwordless or both; otherwise fall through to the normal login screen.
 			$mode = $this->plugin->settings->get( 'general.otp_mode', '2fa' );
@@ -400,9 +400,9 @@ class KwtSMS_Login_OTP {
 			exit;
 		}
 
-		// 2026-11-11 20:40 +03: a passwordless session for a phone with no account keeps its code
+		// a passwordless session for a phone with no account keeps its code
 		// in its own slot ('otp_id'), so attempts and lockout count the same as a real session.
-		// user_id 0 never logs in, task wp-363.
+		// user_id 0 never logs in.
 		$otp_id = isset( $partial['otp_id'] ) ? sanitize_text_field( $partial['otp_id'] ) : $user_id;
 
 		$result = $this->plugin->otp->verify( $otp_id, $submitted, $otp_action, $user_id, $otp_phone );
@@ -415,7 +415,7 @@ class KwtSMS_Login_OTP {
 				$rememberme = ! empty( sanitize_key( wp_unslash( $_POST['kwtsms_rememberme'] ?? '' ) ) );
 				delete_transient( 'kwtsms_partial_auth_' . $token );
 				$this->clear_partial_auth_cookie();
-				// 2026-11-11 20:47 +03: the code reached this phone, mark it verified, task wp-363.
+				// the code reached this phone, mark it verified.
 				KwtSMS_User_Meta::mark_phone_verified( $user_id, $otp_phone );
 				$this->issue_auth_and_redirect( $user_id, $rememberme );
 				break;
@@ -486,9 +486,9 @@ class KwtSMS_Login_OTP {
 		// Issue a trusted device cookie if the user checked "Trust this device".
 		// Only available in the 2FA flow (not password reset).
 		// Nonce was verified in handle_otp_submission() which is the only caller of this method.
-		// 2026-11-11 20:49 +03: same nonce action as the OTP form (views/page-otp.php wp_nonce_field
+		// same nonce action as the OTP form (views/page-otp.php wp_nonce_field
 		// 'kwtsms_otp_submit'); the old 'kwtsms_otp_nonce' never matched, so "Trust this device"
-		// was never saved, task wp-363.
+		// was never saved.
 		if ( wp_verify_nonce( sanitize_key( wp_unslash( $_POST['kwtsms_otp_nonce'] ?? '' ) ), 'kwtsms_otp_submit' ) &&
 			! empty( $_POST['kwtsms_trust_device'] ) ) {
 			$trusted   = new KwtSMS_Trusted_Devices();
@@ -519,8 +519,8 @@ class KwtSMS_Login_OTP {
 	 * Handle passwordless phone-number form submission.
 	 *
 	 * Looks up user by phone meta, generates OTP, redirects to OTP entry.
-	 * 2026-11-11 20:40 +03: every valid phone gets the same redirect to the code entry page, known
-	 * or not, with similar timing; only a known phone gets an SMS, task wp-363.
+	 * every valid phone gets the same redirect to the code entry page, known
+	 * or not, with similar timing; only a known phone gets an SMS.
 	 */
 	private function handle_passwordless_submission() {
 		if ( ! wp_verify_nonce(
@@ -566,9 +566,9 @@ class KwtSMS_Login_OTP {
 			exit;
 		}
 
-		// 2026-11-11 20:40 +03: same response for every phone. A missing gateway setup is a
+		// same response for every phone. A missing gateway setup is a
 		// site-wide state, so it is checked here, before the phone lookup, and every phone gets
-		// the same answer, task wp-363.
+		// the same answer.
 		$gateway_ready = '' !== (string) $this->plugin->settings->get( 'gateway.api_username', '' )
 			&& '' !== (string) $this->plugin->settings->get( 'gateway.api_password', '' )
 			&& '' !== (string) $this->plugin->settings->get( 'gateway.sender_id', '' );
@@ -578,12 +578,12 @@ class KwtSMS_Login_OTP {
 			exit;
 		}
 
-		// 2026-11-11 20:47 +03: look up the user by the SMS-verified phone only (rule in
+		// look up the user by the SMS-verified phone only (rule in
 		// KwtSMS_User_Meta::mark_phone_verified()), and confirm it is still the phone on the account.
-		// A phone saved without an SMS code gets the same response as an unknown phone, task wp-363.
-		// 2026-11-11 21:02 +03: owner decision: only while general.pwl_verified_only is on (fresh
+		// A phone saved without an SMS code gets the same response as an unknown phone.
+		// only while general.pwl_verified_only is on (fresh
 		// installs). Off (upgrades, fallback) = 3.6.2 lookup: any saved kwtsms_phone. The verified flag
-		// is recorded either way, so switching it on later works for users who confirmed since, task wp-363.
+		// is recorded either way, so switching it on later works for users who confirmed since.
 		$verified_only = (bool) $this->plugin->settings->get( 'general.pwl_verified_only', 0 );
 		$users         = get_users(
 			array(
@@ -597,9 +597,9 @@ class KwtSMS_Login_OTP {
 			$users = array();
 		}
 
-		// 2026-11-11 20:40 +03: same response for every phone. A phone with no account now gets
+		// same response for every phone. A phone with no account now gets
 		// the same redirect to the code entry page as a known phone (no SMS is sent), instead of
-		// a different message, task wp-363.
+		// a different message.
 		if ( empty( $users ) ) {
 			$this->plugin->api->write_debug_log( 'passwordless', $verified_only ? 'Passwordless SMS not sent: no account has this phone number confirmed by a code' : 'Passwordless SMS not sent: no account has this phone number' );
 			$this->passwordless_same_response( $normalized );
@@ -607,7 +607,7 @@ class KwtSMS_Login_OTP {
 
 		$user_id = (int) $users[0];
 
-		// 2026-11-11 12:43 +03: security fix (platform audit). The per-role list only decides who
+		// security fix (platform audit). The per-role list only decides who
 		// needs a SECOND factor after a correct password (2FA). In passwordless login the SMS code is
 		// the only factor, so it is never skipped: the old role check here issued auth cookies for a
 		// phone number alone.
@@ -648,17 +648,17 @@ class KwtSMS_Login_OTP {
 				$message,
 				'passwordless'
 			);
-			// 2026-11-11 20:40 +03: keep the send time so other phones wait about as long, task wp-363.
+			// keep the send time so other phones wait about as long.
 			$this->plugin->otp->note_send_duration( microtime( true ) - $started );
 
 			if ( is_wp_error( $result ) ) {
 				$error_code = $result->get_error_code();
 				$this->plugin->api->write_debug_log( 'login_otp', 'Passwordless SMS failed: ' . $result->get_error_message() );
 
-				// 2026-11-11 20:40 +03: same response for every phone. Every send error now ends on
+				// same response for every phone. Every send error now ends on
 				// the code entry page like any other phone (the user is not logged in and gets no
 				// code); the reason is in the debug log and, for a zero balance, in the admin email.
-				// Before, each error showed its own message only for registered phones, task wp-363.
+				// Before, each error showed its own message only for registered phones.
 				if ( 'no_balance' === $error_code ) {
 					$this->notify_admin_no_balance();
 				}
@@ -691,7 +691,7 @@ class KwtSMS_Login_OTP {
 	/**
 	 * Answer the passwordless form exactly like a known phone, without sending an SMS.
 	 *
-	 * 2026-11-11 20:40 +03: same response for every phone, task wp-363. Waits about as long as a
+	 * same response for every phone. Waits about as long as a
 	 * real send, opens a session with the same fields as a real one plus 'otp_id', a code slot
 	 * whose code nobody receives, so wrong codes, attempt counts, lockout, expiry and resend behave
 	 * the same as for a known phone. user_id 0 can never log in (see handle_otp_submission()).
@@ -722,7 +722,7 @@ class KwtSMS_Login_OTP {
 	/**
 	 * Redirect to the passwordless code entry page and stop.
 	 *
-	 * 2026-11-11 20:40 +03: shared by every passwordless outcome so the redirect is identical, task wp-363.
+	 * shared by every passwordless outcome so the redirect is identical.
 	 */
 	private function redirect_to_passwordless_otp() {
 		$otp_url = add_query_arg(

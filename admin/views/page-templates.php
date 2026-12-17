@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 // phpcs:ignore Squiz.PHP.CommentedOutCode.Found -- @var KwtSMS_Admin $this, injected by admin controller.
 $kwtsms_templates = $this->plugin->settings->get_all_templates();
 
-// 2026-11-05 19:07 +03: checkout_otp tab (WooCommerce checkout phone verification), wp-otp-template.
+// checkout_otp tab (WooCommerce checkout phone verification).
 $kwtsms_template_labels = array(
 	'login_otp'    => __( 'Login OTP', 'kwtsms' ),
 	'checkout_otp' => __( 'Checkout Verification OTP', 'kwtsms' ),
@@ -22,7 +22,7 @@ $kwtsms_template_labels = array(
 	'welcome_sms'  => __( 'Welcome SMS', 'kwtsms' ),
 );
 
-// 2026-11-05 19:07 +03: checkout_otp tab (WooCommerce checkout phone verification), wp-otp-template.
+// checkout_otp tab (WooCommerce checkout phone verification).
 $kwtsms_template_descriptions = array(
 	'login_otp'    => __( 'Sent when a user requests a login OTP code.', 'kwtsms' ),
 	'checkout_otp' => __( 'Sent when a WooCommerce customer verifies their phone number at checkout. If disabled, the Login OTP template is sent instead. If the Arabic text is empty, the English text is sent.', 'kwtsms' ),
@@ -30,7 +30,7 @@ $kwtsms_template_descriptions = array(
 	'welcome_sms'  => __( 'Sent after a new user account is created. (Optional)', 'kwtsms' ),
 );
 
-// 2026-11-05 19:07 +03: checkout_otp tab (WooCommerce checkout phone verification), wp-otp-template.
+// checkout_otp tab (WooCommerce checkout phone verification).
 $kwtsms_template_placeholders = array(
 	'login_otp'    => array(
 		'{otp}'            => __( 'The generated OTP code', 'kwtsms' ),
@@ -112,8 +112,8 @@ $kwtsms_template_placeholders = array(
 				</div>
 				<p class="description"><?php echo esc_html( $kwtsms_template_descriptions[ $kwtsms_key ] ); ?></p>
 				<?php
-				// 2026-11-05 19:07 +03: enabled toggle for checkout_otp only. The sanitizer stores enabled from the posted
-				// checkbox, so without it every save would switch checkout back to the login wording, wp-otp-template.
+				// enabled toggle for checkout_otp only. The sanitizer stores enabled from the posted
+				// checkbox, so without it every save would switch checkout back to the login wording.
 				if ( 'checkout_otp' === $kwtsms_key ) :
 					?>
 				<p>
@@ -185,7 +185,7 @@ $kwtsms_template_placeholders = array(
 
 <?php
 // Inline JS for tab switching (uses wp_add_inline_script pattern via PHP output buffer).
-// 2026-11-04 21:53 +03: src false, not '' (PHPStan with current WP stubs, CI red since today; inline-only handle).
+// src false, not '' (PHPStan with current WP stubs, CI red since today; inline-only handle).
 wp_register_script( 'kwtsms-tpl-tabs', false, array(), KWTSMS_OTP_VERSION, true );
 wp_enqueue_script( 'kwtsms-tpl-tabs' );
 wp_add_inline_script(

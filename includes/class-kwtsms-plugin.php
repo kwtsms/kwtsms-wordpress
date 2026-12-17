@@ -2,7 +2,7 @@
 /**
  * Main plugin manager / service locator.
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
  *
  * Bootstraps and wires all plugin modules. Uses a singleton pattern so only
  * one instance is created per request. Each module is responsible for
@@ -11,7 +11,7 @@
  * @package KwtSMS_OTP
  */
 
-// 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
+// inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -93,7 +93,7 @@ class KwtSMS_Plugin {
 		new KwtSMS_User_Meta();
 
 		// Load login/reset OTP only when enabled in settings.
-		// 2026-11-11 12:51 +03: security fix: remove the guessable debug logs left by 3.6.1 and earlier.
+		// security fix: remove the guessable debug logs left by 3.6.1 and earlier.
 		add_action( 'admin_init', array( 'KwtSMS_API', 'delete_legacy_debug_logs' ) );
 
 		if ( $this->settings->get( 'general.login_otp', 1 ) ) {
@@ -293,9 +293,9 @@ class KwtSMS_Plugin {
 	public function ajax_form_send_otp() {
 		check_ajax_referer( 'kwtsms_form_otp_nonce', 'nonce' );
 
-		// 2026-11-11 20:52 +03: send a form code only while a form gate is on (CF7, WPForms or
+		// send a form code only while a form gate is on (CF7, WPForms or
 		// Ninja Forms in gate mode); otherwise this public endpoint sent SMS with no form using
-		// it, task wp-363.
+		// it.
 		if ( ! $this->is_form_gate_enabled() ) {
 			$this->api->write_debug_log( 'form_otp', 'Form code not sent: no form integration is in gate mode' );
 			wp_send_json_error( array( 'message' => __( 'Phone verification is not enabled on this site.', 'kwtsms' ) ) );
@@ -447,8 +447,8 @@ class KwtSMS_Plugin {
 	/**
 	 * Whether at least one form integration is enabled and set to gate mode.
 	 *
-	 * 2026-11-11 20:52 +03: shared by the script loader and ajax_form_send_otp(), which now
-	 * refuses to send when no form gate is on, task wp-363.
+	 * shared by the script loader and ajax_form_send_otp(), which now
+	 * refuses to send when no form gate is on.
 	 *
 	 * @return bool
 	 */
@@ -500,7 +500,7 @@ class KwtSMS_Plugin {
 					'verified'         => __( 'Phone verified!', 'kwtsms' ),
 					'resend'           => __( 'Resend Code', 'kwtsms' ),
 					'close'            => __( 'Cancel', 'kwtsms' ),
-					// 2026-11-05 11:21 +03: placeholder 965XXXXXXXX replaces a real person's number, int-testnumber.
+					// placeholder 965XXXXXXXX replaces a real person's number.
 					'phonePlaceholder' => __( 'e.g. 965XXXXXXXX', 'kwtsms' ),
 					'codePlaceholder'  => __( '6-digit code', 'kwtsms' ),
 					'modalTitle'       => __( 'Phone Verification Required', 'kwtsms' ),
@@ -763,9 +763,9 @@ class KwtSMS_Plugin {
 			return;
 		}
 
-		// 2026-11-11 20:40 +03: same response for every phone. A passwordless session for a phone
+		// same response for every phone. A passwordless session for a phone
 		// with no account ('otp_id' set) answers resend like a real one: same limits, same cooldown,
-		// same success text, similar timing, a fresh code slot, and no SMS, task wp-363.
+		// same success text, similar timing, a fresh code slot, and no SMS.
 		if ( 'login' === $context && ! empty( $partial['otp_id'] ) ) {
 			$otp_id      = sanitize_text_field( $partial['otp_id'] );
 			$decoy_phone = sanitize_text_field( $partial['phone'] ?? '' );

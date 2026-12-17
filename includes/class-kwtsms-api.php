@@ -2,7 +2,7 @@
 /**
  * KwtSMS REST API Client.
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
  *
  * Wraps all calls to the kwtsms JSON REST API (v4.1).
  * Always uses HTTPS + POST as required by the API documentation.
@@ -75,7 +75,7 @@ class KwtSMS_API {
 
 	/**
 	 * User-Agent sent to the kwtSMS API, built on first use.
-	 * 2026-11-05 14:51 +03: added so kwtSMS can count accounts per integration (name and version only, no personal data), #939.
+	 * added so kwtSMS can count accounts per integration (name and version only, no personal data).
 	 *
 	 * @var string|null
 	 */
@@ -543,7 +543,7 @@ class KwtSMS_API {
 		foreach ( $chunks as $chunk_index => $chunk ) {
 			// Throttle: 500ms delay between batches to stay under the API rate
 			// limit (max 10 req/s per IP). Skip delay on first batch.
-			// 2026-10-13 13:15 +03: API limit corrected from 5 to 10 req/s (server limit raised).
+			// API limit corrected from 5 to 10 req/s (server limit raised).
 			if ( $chunk_index > 0 ) {
 				usleep( 500000 );
 			}
@@ -1623,8 +1623,8 @@ class KwtSMS_API {
 	 *   965 XXXX XXXX     965XXXXXXXX
 	 *   965-XXXX-XXXX     965XXXXXXXX
 	 *   965XXXXXXXX written in Arabic-Indic or Persian digits -> 965XXXXXXXX
-	 *   (2026-11-05 11:20 +03: examples use the 965XXXXXXXX placeholder; the earlier sample
-	 *   number belongs to a real person, int-testnumber.)
+	 * (: examples use the 965XXXXXXXX placeholder; the earlier sample
+	 * number belongs to a real person, .)
 	 *
 	 * @param string $phone Raw phone input from user.
 	 *
@@ -1822,7 +1822,7 @@ class KwtSMS_API {
 			'ERR025' => __( 'Phone number is not valid. Please enter a valid mobile number with country code.', 'kwtsms' ),
 			'ERR026' => __( 'No SMS coverage for this destination. Please contact the site administrator.', 'kwtsms' ),
 			'ERR027' => __( 'Message contains unsupported characters. Please contact the site administrator.', 'kwtsms' ),
-			// 2026-10-22 15:37 +03: ERR028 is opt-in duplicate SMS protection with a per-account window (10 s default), never a fixed 15 s.
+			// ERR028 is opt-in duplicate SMS protection with a per-account window (10 s default), never a fixed 15 s.
 			'ERR028' => __( 'This number was sent the same message too recently. Please try again shortly.', 'kwtsms' ),
 			'ERR029' => __( 'Message not found or message ID is incorrect.', 'kwtsms' ),
 			'ERR030' => __( 'Message is stuck in queue. Please contact the site administrator.', 'kwtsms' ),
@@ -1845,7 +1845,7 @@ class KwtSMS_API {
 	 *
 	 * The version is read from the plugin header (Version:), the one WordPress shows;
 	 * the KWTSMS_OTP_VERSION constant is only a fallback.
-	 * 2026-11-05 14:51 +03: added for per-integration counts (no personal data), #939.
+	 * added for per-integration counts (no personal data).
 	 *
 	 * @return string
 	 */
@@ -1903,7 +1903,7 @@ class KwtSMS_API {
 			$url,
 			array(
 				'timeout'    => self::TIMEOUT,
-				// 2026-11-05 14:51 +03: user-agent identifies the plugin and its version to kwtSMS (keys realigned for WPCS), #939.
+				// user-agent identifies the plugin and its version to kwtSMS (keys realigned for WPCS).
 				'headers'    => array(
 					'Content-Type' => 'application/json',
 					'Accept'       => 'application/json',
@@ -2010,7 +2010,7 @@ class KwtSMS_API {
 	}
 
 	/**
-	 * 2026-11-11 12:51 +03: security fix (platform audit, Onyx #1226). Mask every run of 4 or more
+	 * security fix. Mask every run of 4 or more
 	 * digits (OTP codes, phone numbers) before anything reaches the debug log, so a leaked log can never
 	 * be used to log in as a user.
 	 *
@@ -2022,7 +2022,7 @@ class KwtSMS_API {
 	}
 
 	/**
-	 * 2026-11-11 12:51 +03: security fix (platform audit, Onyx #1226). The debug log used to sit at
+	 * security fix. The debug log used to sit at
 	 * uploads/kwtsms-debug.log, a guessable, web-readable name. It now lives in uploads/kwtsms-logs/ with a
 	 * random file name kept in an option, and the folder carries deny rules (.htaccess for Apache, an empty
 	 * index.php for listing). Callers use only this helper for the path.
@@ -2052,7 +2052,7 @@ class KwtSMS_API {
 	}
 
 	/**
-	 * 2026-11-11 12:51 +03: security fix. Delete the old guessable log files (uploads/kwtsms-debug.log and
+	 * security fix. Delete the old guessable log files (uploads/kwtsms-debug.log and
 	 * its rotation) left by 3.6.1 and earlier. Cheap: two file_exists checks, run on admin_init.
 	 */
 	public static function delete_legacy_debug_logs() {
@@ -2060,7 +2060,7 @@ class KwtSMS_API {
 		if ( empty( $upload_dir['basedir'] ) ) {
 			return;
 		}
-		// 2026-11-11 13:20 +03: also wp-content/kwtsms-debug.log, the path older versions documented.
+		// also wp-content/kwtsms-debug.log, the path older versions documented.
 		$paths = array( $upload_dir['basedir'] . '/kwtsms-debug.log', $upload_dir['basedir'] . '/kwtsms-debug.log.1', WP_CONTENT_DIR . '/kwtsms-debug.log', WP_CONTENT_DIR . '/kwtsms-debug.log.1' );
 		foreach ( $paths as $path ) {
 			if ( file_exists( $path ) ) {

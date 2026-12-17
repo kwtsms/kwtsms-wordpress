@@ -196,7 +196,7 @@ $kwtsms_role_colors = array(
 						<input
 							type="tel"
 							class="kwtsms-unphone-input"
-							<?php /* 2026-11-05 11:21 +03: placeholder 965XXXXXXXX replaces a real person's number, int-testnumber. */ ?>
+							<?php /* placeholder 965XXXXXXXX replaces a real person's number. */ ?>
 							placeholder="<?php esc_attr_e( 'e.g. 965XXXXXXXX', 'kwtsms' ); ?>"
 							maxlength="15"
 							data-user-id="<?php echo (int) $kwtsms_user->ID; ?>"

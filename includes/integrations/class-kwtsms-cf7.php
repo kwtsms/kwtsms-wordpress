@@ -2,7 +2,7 @@
 /**
  * Contact Form 7 Integration.
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
  *
  * Supports two modes, configurable per-site in the Integrations admin page:
  *

@@ -80,7 +80,7 @@ jobs:
           generate_release_notes: true
 
       - name: Deploy to WordPress.org SVN
-        # 2026-11-05 21:27 +03: pinned to 2.3.0; the action has no 'v2' tag (its tags carry no 'v'), so @v2 failed the 3.6.0 release run.
+        # pinned to 2.3.0; the action has no 'v2' tag (its tags carry no 'v'), so @v2 failed the 3.6.0 release run.
         uses: 10up/action-wordpress-plugin-deploy@2.3.0
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}

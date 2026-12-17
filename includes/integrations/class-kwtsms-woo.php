@@ -2,7 +2,7 @@
 /**
  * WooCommerce Integration.
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
  *
  * Provides:
  * - Order status SMS notifications (processing, shipped, completed, cancelled)
@@ -12,7 +12,7 @@
  * @package KwtSMS_OTP
  */
 
-// 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
+// inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -55,7 +55,7 @@ class KwtSMS_Woo {
 	/**
 	 * Additional Checkout Fields API id of the checkout block OTP code field.
 	 *
-	 * 2026-11-05 17:10 +03: id of the block checkout code field (namespace/name as the API requires), wp-blockcheckout.
+	 * id of the block checkout code field (namespace/name as the API requires).
 	 *
 	 * @var string
 	 */
@@ -108,9 +108,9 @@ class KwtSMS_Woo {
 			add_action( 'woocommerce_checkout_process', array( $this, 'process_checkout_otp' ) );
 			add_action( 'woocommerce_checkout_order_created', array( $this, 'clear_checkout_otp_session' ) );
 
-			// 2026-11-05 17:10 +03: Checkout block (Store API) gate: an optional order field for the code plus
+			// Checkout block (Store API) gate: an optional order field for the code plus
 			// server-side enforcement before the draft order becomes a pending order; the classic hooks above never
-			// fire on the block checkout, so block stores had no verification, wp-blockcheckout.
+			// fire on the block checkout, so block stores had no verification.
 			add_action( 'woocommerce_init', array( $this, 'register_block_checkout_otp_field' ) );
 			add_action( 'woocommerce_store_api_checkout_update_order_from_request', array( $this, 'process_block_checkout_otp' ), 10, 2 );
 			add_action( 'woocommerce_store_api_checkout_order_processed', array( $this, 'clear_checkout_otp_session' ) );
@@ -305,7 +305,7 @@ class KwtSMS_Woo {
 				id="kwtsms_phone_reg"
 				autocomplete="tel"
 				value="<?php echo esc_attr( $phone ); ?>"
-				<?php /* 2026-11-05 11:21 +03: placeholder 965XXXXXXXX replaces a real person's number, int-testnumber. */ ?>
+				<?php /* placeholder 965XXXXXXXX replaces a real person's number. */ ?>
 				placeholder="<?php esc_attr_e( 'e.g. 965XXXXXXXX', 'kwtsms' ); ?>"
 			/>
 			<span class="description" style="font-size:12px;">
@@ -423,7 +423,7 @@ class KwtSMS_Woo {
 		$token = wp_generate_password( 20, false );
 		$nonce = wp_create_nonce( 'kwtsms_otp_nonce' );
 		?>
-		<?php // 2026-12-06 07:56 +03: public checkout box follows the theme: in a dark OS setting the pale fill becomes transparent and the border a neutral grey, so the theme text colour stays readable. Light look unchanged. #2225 ?>
+		<?php // public checkout box follows the theme: in a dark OS setting the pale fill becomes transparent and the border a neutral grey, so the theme text colour stays readable. Light look unchanged ?>
 		<style>@media (prefers-color-scheme:dark){#kwtsms-checkout-otp{--kwtsms-border:rgba(128,128,128,.55);--kwtsms-brand-soft-4:transparent}}</style>
 		<div id="kwtsms-checkout-otp" <?php echo $cod_only ? 'data-cod-only="1" ' : ''; ?>style="margin-bottom:20px;padding:16px;border:1px solid var(--kwtsms-border,#ddd);border-radius:4px;background:var(--kwtsms-brand-soft-4,#fff8f0);">
 			<h4 style="margin:0 0 8px;"><?php esc_html_e( 'Phone Verification', 'kwtsms' ); ?></h4>
@@ -442,7 +442,7 @@ class KwtSMS_Woo {
 		</div>
 		<?php
 		if ( $cod_only ) {
-			// 2026-11-04 21:53 +03: src false, not '' (PHPStan with current WP stubs, CI red since today; inline-only handle).
+			// src false, not '' (PHPStan with current WP stubs, CI red since today; inline-only handle).
 			wp_register_script( 'kwtsms-checkout-cod', false, array(), KWTSMS_OTP_VERSION, true );
 			wp_enqueue_script( 'kwtsms-checkout-cod' );
 			wp_add_inline_script(
@@ -503,8 +503,8 @@ class KwtSMS_Woo {
 		// Get billing phone.
 		$raw_phone = sanitize_text_field( wp_unslash( $_POST['billing_phone'] ?? '' ) );
 
-		// 2026-11-05 17:10 +03: send/verify steps moved to run_checkout_otp_step() so the block checkout reuses the
-		// exact same rate limits, cooldown, SMS and verification; classic notices and order unchanged, wp-blockcheckout.
+		// send/verify steps moved to run_checkout_otp_step() so the block checkout reuses the
+		// exact same rate limits, cooldown, SMS and verification; classic notices and order unchanged.
 		$error = $this->run_checkout_otp_step( $raw_phone, (string) $otp_code, $token, $session_key );
 		if ( '' !== $error ) {
 			wc_add_notice( $error, 'error' );
@@ -514,8 +514,8 @@ class KwtSMS_Woo {
 	/**
 	 * Shared checkout OTP step for the classic checkout and the checkout block.
 	 *
-	 * 2026-11-05 17:10 +03: extracted from process_checkout_otp() unchanged, so both checkouts enforce one
-	 * implementation (rate limits, send cooldown, OTP SMS, verification, session flag), wp-blockcheckout.
+	 * extracted from process_checkout_otp() unchanged, so both checkouts enforce one
+	 * implementation (rate limits, send cooldown, OTP SMS, verification, session flag).
 	 *
 	 * With no code: rate-limit, generate and send the OTP, remember the phone, and block the order with the
 	 * "OTP has been sent" message. With a code: check it against the same phone and, when valid, mark the
@@ -551,8 +551,8 @@ class KwtSMS_Woo {
 
 			// Send SMS only if outside the send-cooldown (prevents double-send on double-click).
 			if ( ! $this->plugin->otp->is_send_cooldown_active( $checkout_id ) ) {
-				// 2026-11-05 19:07 +03: checkout uses its own template; when an admin disables it, fall back to login_otp so
-				// the store keeps phone verification, wp-otp-template.
+				// checkout uses its own template; when an admin disables it, fall back to login_otp so
+				// the store keeps phone verification.
 				$tpl_id = $this->plugin->settings->get( 'templates.checkout_otp.enabled', 1 ) ? 'checkout_otp' : 'login_otp';
 				$msg    = $this->plugin->otp->build_message( $otp, $tpl_id );
 				$result = $this->plugin->api->send(
@@ -599,10 +599,10 @@ class KwtSMS_Woo {
 	/**
 	 * Register the OTP code field on the Checkout block.
 	 *
-	 * 2026-11-05 17:10 +03: optional text field in the block's Order information section, registered through
+	 * optional text field in the block's Order information section, registered through
 	 * the Additional Checkout Fields API (WooCommerce 8.9+; no-op on older versions or classic-only stores).
 	 * Reuses the classic strings so existing translations apply. In COD-only mode the field is hidden for other
-	 * payment methods with a conditional schema (WooCommerce 9.9+), wp-blockcheckout.
+	 * payment methods with a conditional schema (WooCommerce 9.9+).
 	 *
 	 * Hooked to woocommerce_init, as the API requires.
 	 */
@@ -643,10 +643,10 @@ class KwtSMS_Woo {
 	/**
 	 * Enforce the checkout OTP on the Checkout block, server-side.
 	 *
-	 * 2026-11-05 17:10 +03: runs inside the Store API checkout POST after the payment method and additional
+	 * runs inside the Store API checkout POST after the payment method and additional
 	 * fields are applied to the draft order and before it is saved as pending; throwing a RouteException stops
 	 * the order and shows the message in the block, the same two-submit flow as the classic checkout. PUT/PATCH
-	 * draft updates are ignored so no SMS is sent while the shopper is still typing, wp-blockcheckout.
+	 * draft updates are ignored so no SMS is sent while the shopper is still typing.
 	 *
 	 * @param WC_Order         $order   Draft order being placed.
 	 * @param \WP_REST_Request $request Store API checkout request.
