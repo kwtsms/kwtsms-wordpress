@@ -3484,7 +3484,7 @@ msgstr "الرسالة غير موجودة أو معرّف الرسالة غير
 
 #: includes/class-kwtsms-api.php:1823
 msgid "Message is stuck in queue. Please contact the site administrator."
-msgstr "الرسالة عالقة في قائمة الانتظار. يرجى التواصل مع مدير الموقع."
+msgstr "الرسالة عالقة في طابور الإرسال. يرجى التواصل مع مدير الموقع."
 
 #: includes/class-kwtsms-api.php:1824
 msgid ""

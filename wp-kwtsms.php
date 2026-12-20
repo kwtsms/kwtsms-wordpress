@@ -3,7 +3,7 @@
  * Plugin Name:       kwtSMS: OTP & SMS Notifications
  * Plugin URI:        https://www.kwtsms.com/integrations.html
  * Description:       Replace passwords with SMS codes, send WooCommerce order updates automatically, and verify phone numbers on any contact form, all in one plugin. Supports 2FA, passwordless login, WooCommerce order update, and OTP-gated forms for CF7, WPForms, and Ninja Forms. Arabic support included.
- * Version:           3.6.4
+ * Version:           3.6.5
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            kwtsms
@@ -28,10 +28,11 @@ defined( 'ABSPATH' ) || exit;
 // Plugin constants.
 // 3.5.1 to 3.6.0, match the plugin header for the 3.6.0 release (constant lagged the 3.5.2 header).
 // 3.6.1 (On-Hold text fix with its upgrade step, full Arabic, package fix).
-// 3.6.2 security release (passwordless login, debug log).
+// 3.6.2 (passwordless login, debug log).
 // 3.6.3 (login settings, fixes); the version change runs the upgrade step.
 // 3.6.4: bug-fix release; from 3.6.3 the upgrade step only stores the new version.
-define( 'KWTSMS_OTP_VERSION', '3.6.4' );
+// 3.6.5: bug fixes, dark mode for the public pop-up and checkout box.
+define( 'KWTSMS_OTP_VERSION', '3.6.5' );
 define( 'KWTSMS_OTP_FILE', __FILE__ );
 define( 'KWTSMS_OTP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'KWTSMS_OTP_URL', plugin_dir_url( __FILE__ ) );
