@@ -2,7 +2,7 @@
 /**
  * Password Reset via OTP.
  *
- * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
+ * Text uses plain ASCII punctuation.
  *
  * Replaces (or supplements) the default WordPress email-based password reset
  * with an SMS OTP verification step.

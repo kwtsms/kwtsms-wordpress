@@ -2,7 +2,7 @@
 /**
  * Settings storage and retrieval helper.
  *
- * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
+ * Text uses plain ASCII punctuation.
  *
  * All plugin settings are stored in four wp_options entries:
  *   - kwtsms_otp_general   : OTP behaviour, CAPTCHA, IPHub proxy detection
@@ -119,7 +119,7 @@ class KwtSMS_Settings {
 				'en'      => '{site_name}: Your order #{order_id} has been confirmed. Total: {total}. Thank you!',
 				'ar'      => '{site_name}: تم تأكيد طلبك رقم #{order_id}. المجموع: {total}. شكرًا لك!',
 			),
-			// On-Hold means awaiting payment in WooCommerce (its own on-hold email says so), not shipped; key kept so saved settings survive
+			// On-Hold means awaiting payment in WooCommerce (its own on-hold email says so), not shipped; key kept so saved settings survive.
 			'woo_shipped'               => array(
 				'enabled' => 1,
 				'en'      => '{site_name}: Your order #{order_id} is on hold until we confirm your payment.',
@@ -260,7 +260,7 @@ class KwtSMS_Settings {
 	/**
 	 * Login settings that are strict on a fresh install and keep the 3.6.2 behaviour on upgrade.
 	 *
-	 * key => array( upgrade value, fresh-install value ).
+	 * Each key => array( upgrade value, fresh-install value ).
 	 *
 	 * @var array
 	 */

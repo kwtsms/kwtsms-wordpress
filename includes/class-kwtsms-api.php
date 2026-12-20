@@ -2,7 +2,7 @@
 /**
  * KwtSMS REST API Client.
  *
- * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
+ * Text uses plain ASCII punctuation.
  *
  * Wraps all calls to the kwtsms JSON REST API (v4.1).
  * Always uses HTTPS + POST as required by the API documentation.
@@ -2010,7 +2010,7 @@ class KwtSMS_API {
 	}
 
 	/**
-	 * security fix. Mask every run of 4 or more
+	 * Mask every run of 4 or more
 	 * digits (OTP codes, phone numbers) before anything reaches the debug log, so a leaked log can never
 	 * be used to log in as a user.
 	 *
@@ -2022,7 +2022,7 @@ class KwtSMS_API {
 	}
 
 	/**
-	 * security fix. The debug log used to sit at
+	 * The debug log used to sit at
 	 * uploads/kwtsms-debug.log, a guessable, web-readable name. It now lives in uploads/kwtsms-logs/ with a
 	 * random file name kept in an option, and the folder carries deny rules (.htaccess for Apache, an empty
 	 * index.php for listing). Callers use only this helper for the path.
@@ -2052,7 +2052,7 @@ class KwtSMS_API {
 	}
 
 	/**
-	 * security fix. Delete the old guessable log files (uploads/kwtsms-debug.log and
+	 * Delete the old guessable log files (uploads/kwtsms-debug.log and
 	 * its rotation) left by 3.6.1 and earlier. Cheap: two file_exists checks, run on admin_init.
 	 */
 	public static function delete_legacy_debug_logs() {

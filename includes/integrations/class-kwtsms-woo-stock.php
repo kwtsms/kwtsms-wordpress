@@ -16,7 +16,7 @@
  * @package KwtSMS_OTP
  */
 
-// inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens
+// Colours use theme variables, with the earlier colour as the fallback; tokens come from assets/css/admin.css.
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -275,7 +275,7 @@ class KwtSMS_Woo_Stock {
 		$product_id = $product->get_id();
 		$nonce      = wp_create_nonce( 'kwtsms_bis_subscribe' );
 		?>
-		<?php // public back-in-stock box follows the theme: neutral grey border and dark text on the orange button (contrast 9:1 instead of 2:1) in a dark OS setting. Light look unchanged ?>
+		<?php // public back-in-stock box follows the theme: neutral grey border and dark text on the orange button (contrast 9:1 instead of 2:1) in a dark OS setting. Light look unchanged. ?>
 		<style>@media (prefers-color-scheme:dark){#kwtsms-bis-form{--kwtsms-border:rgba(128,128,128,.55);--kwtsms-on-fill:#1d2327}}</style>
 		<div id="kwtsms-bis-form" style="margin:16px 0;padding:12px;border:1px solid var(--kwtsms-border,#ddd);border-radius:4px;">
 			<p style="margin:0 0 8px;font-weight:600;">

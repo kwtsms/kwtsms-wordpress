@@ -2,7 +2,7 @@
 /**
  * WooCommerce per-order custom SMS metabox.
  *
- * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
+ * Text uses plain ASCII punctuation.
  *
  * Adds a "Send Custom SMS" metabox to the WooCommerce order edit screen.
  * Compatible with both Classic Orders and HPOS (High-Performance Order Storage,
@@ -11,7 +11,7 @@
  * @package KwtSMS_OTP
  */
 
-// inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens
+// Colours use theme variables, with the earlier colour as the fallback; tokens come from assets/css/admin.css.
 defined( 'ABSPATH' ) || exit;
 
 /**

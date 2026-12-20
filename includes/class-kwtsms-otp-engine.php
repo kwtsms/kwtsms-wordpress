@@ -2,7 +2,7 @@
 /**
  * OTP Engine: generate, store, verify, rate-limit.
  *
- * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
+ * Text uses plain ASCII punctuation.
  *
  * Uses WordPress Transients API for ephemeral storage.
  * OTP codes are compared with hash_equals() to prevent timing attacks.

@@ -2,7 +2,7 @@
 /**
  * Country codes data: dial code, ISO2, and display name.
  *
- * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
+ * Text uses plain ASCII punctuation.
  *
  * Used by the phone number country selector on client login pages
  * and the Allowed Countries manager in admin settings.

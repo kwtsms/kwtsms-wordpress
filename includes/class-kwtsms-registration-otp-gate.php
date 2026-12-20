@@ -2,7 +2,7 @@
 /**
  * Registration OTP Gate: verify phone number before creating a WordPress account.
  *
- * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
+ * Text uses plain ASCII punctuation.
  *
  * Flow:
  *   1. User submits the registration form with a phone number.

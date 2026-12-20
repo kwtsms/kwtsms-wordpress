@@ -2,7 +2,7 @@
 /**
  * OTP Entry Page: rendered via login_init hook on wp-login.php?action=kwtsms_otp
  *
- * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
+ * Text uses plain ASCII punctuation.
  *
  * Available variables (set by the calling render method):
  *
@@ -17,7 +17,7 @@
  * @package KwtSMS_OTP
  */
 
-// inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens
+// Colours use theme variables, with the earlier colour as the fallback; tokens come from assets/css/admin.css.
 defined( 'ABSPATH' ) || exit;
 
 $kwtsms_is_reset  = $is_reset ?? false;

@@ -2,7 +2,7 @@
 /**
  * CAPTCHA Provider: Google reCAPTCHA v3 and Cloudflare Turnstile.
  *
- * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
+ * Text uses plain ASCII punctuation.
  *
  * Loads and verifies CAPTCHA widgets on the OTP request forms (login + reset).
  * The active provider is determined by the `general.captcha_provider` setting.

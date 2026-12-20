@@ -2,7 +2,7 @@
 /**
  * Main plugin manager / service locator.
  *
- * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
+ * Text uses plain ASCII punctuation.
  *
  * Bootstraps and wires all plugin modules. Uses a singleton pattern so only
  * one instance is created per request. Each module is responsible for
@@ -11,7 +11,7 @@
  * @package KwtSMS_OTP
  */
 
-// inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens
+// Colours use theme variables, with the earlier colour as the fallback; tokens come from assets/css/admin.css.
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -447,7 +447,7 @@ class KwtSMS_Plugin {
 	/**
 	 * Whether at least one form integration is enabled and set to gate mode.
 	 *
-	 * shared by the script loader and ajax_form_send_otp(), which now
+	 * Shared by the script loader and ajax_form_send_otp(), which now
 	 * refuses to send when no form gate is on.
 	 *
 	 * @return bool

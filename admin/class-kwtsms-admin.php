@@ -2,7 +2,7 @@
 /**
  * Admin Controller: menus, settings registration, admin notices.
  *
- * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
+ * Text uses plain ASCII punctuation.
  *
  * Registers three subpages under a top-level "kwtSMS" menu:
  *   - General Settings  (OTP behaviour, CAPTCHA)
@@ -15,7 +15,7 @@
  * @package KwtSMS_OTP
  */
 
-// inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens
+// Colours use theme variables, with the earlier colour as the fallback; tokens come from assets/css/admin.css.
 defined( 'ABSPATH' ) || exit;
 
 /**

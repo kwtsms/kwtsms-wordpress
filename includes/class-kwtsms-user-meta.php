@@ -2,7 +2,7 @@
 /**
  * User Phone Number Meta Field.
  *
- * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
+ * Text uses plain ASCII punctuation.
  *
  * Adds a phone number field to WordPress user profiles for OTP delivery.
  * Phone numbers are normalised to international format (digits only) on save.

@@ -2,7 +2,7 @@
 /**
  * Integration Loader.
  *
- * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
+ * Text uses plain ASCII punctuation.
  *
  * Detects active third-party plugins and boots the corresponding integration
  * classes. Each integration is self-contained and lazy-loaded only when

@@ -2,7 +2,7 @@
 /**
  * GeoIP Detection: detect the visitor's country from their IP address.
  *
- * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
+ * Text uses plain ASCII punctuation.
  *
  * Uses the ipapi.co free endpoint (no API key required, 30 000 req/day limit,
  * HTTPS). Results are cached in a transient for 24 hours to minimise external

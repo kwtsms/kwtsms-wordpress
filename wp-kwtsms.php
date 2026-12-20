@@ -73,7 +73,7 @@ spl_autoload_register( 'kwtsms_otp_autoload' );
 /**
  * Activation hook: runs when plugin is first activated.
  *
- * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
+ * Text uses plain ASCII punctuation.
  *
  * Sets default options and records the installed version.
  * Must be registered at top-level (not inside another hook).
@@ -152,7 +152,7 @@ add_action( 'plugins_loaded', 'kwtsms_otp_init' );
 /**
  * One-time upgrade steps for sites updating from an older version.
  *
- * added for. Before 3.6.1 the On-Hold SMS default said the order was shipped
+ * Before 3.6.1 the On-Hold SMS default said the order was shipped
  * but WooCommerce On-Hold means awaiting payment. A saved text that still equals the old default is
  * replaced with the new default; any text the store owner wrote is left untouched.
  */

@@ -2,7 +2,7 @@
 /**
  * Contact Form 7 Integration.
  *
- * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
+ * Text uses plain ASCII punctuation.
  *
  * Supports two modes, configurable per-site in the Integrations admin page:
  *

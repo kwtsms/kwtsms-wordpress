@@ -2,7 +2,7 @@
 /**
  * OTP Login: 2FA and Passwordless flows.
  *
- * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
+ * Text uses plain ASCII punctuation.
  *
  * 2FA Flow:
  *   1. authenticate filter (priority 30): intercepts validated WP_User,
@@ -691,7 +691,7 @@ class KwtSMS_Login_OTP {
 	/**
 	 * Answer the passwordless form exactly like a known phone, without sending an SMS.
 	 *
-	 * same response for every phone. Waits about as long as a
+	 * The same response for every phone. Waits about as long as a
 	 * real send, opens a session with the same fields as a real one plus 'otp_id', a code slot
 	 * whose code nobody receives, so wrong codes, attempt counts, lockout, expiry and resend behave
 	 * the same as for a known phone. user_id 0 can never log in (see handle_otp_submission()).
@@ -722,7 +722,7 @@ class KwtSMS_Login_OTP {
 	/**
 	 * Redirect to the passwordless code entry page and stop.
 	 *
-	 * shared by every passwordless outcome so the redirect is identical.
+	 * Shared by every passwordless outcome so the redirect is identical.
 	 */
 	private function redirect_to_passwordless_otp() {
 		$otp_url = add_query_arg(
