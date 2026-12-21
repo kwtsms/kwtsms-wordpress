@@ -2,7 +2,7 @@
 /**
  * Password Reset via OTP.
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * Text uses plain ASCII punctuation.
  *
  * Replaces (or supplements) the default WordPress email-based password reset
  * with an SMS OTP verification step.
@@ -285,7 +285,7 @@ class KwtSMS_Reset_OTP {
 			case 'valid':
 				delete_transient( self::RESET_TRANSIENT_PREFIX . $token );
 				$this->clear_reset_cookie();
-				// 2026-11-11 20:47 +03: the code reached this phone, mark it verified, task wp-363.
+				// the code reached this phone, mark it verified.
 				KwtSMS_User_Meta::mark_phone_verified( $user_id, $reset_phone );
 
 				// Generate a WP password reset key so the user can use the standard reset form.

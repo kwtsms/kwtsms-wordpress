@@ -2,7 +2,7 @@
 /**
  * Admin View: General Settings Page.
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * Text uses plain ASCII punctuation.
  *
  * Renders the OTP behaviour and CAPTCHA configuration form.
  * Uses the WordPress Settings API: form data is saved to kwtsms_otp_general.
@@ -10,7 +10,7 @@
  * @package KwtSMS_OTP
  */
 
-// 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
+// Colours use theme variables, with the earlier colour as the fallback; tokens come from assets/css/admin.css.
 defined( 'ABSPATH' ) || exit;
 
 // phpcs:ignore Squiz.PHP.CommentedOutCode.Found -- @var KwtSMS_Admin $this, injected by admin controller.
@@ -38,8 +38,8 @@ $kwtsms_iphub_action_block2   = $kwtsms_general['iphub_action_block2'] ?? 'log';
 $kwtsms_iphub_cache_ttl       = (int) ( $kwtsms_general['iphub_cache_ttl'] ?? 86400 );
 $kwtsms_all_wp_roles          = wp_roles()->get_names();
 
-// 2026-11-11 20:43 +03: users in required roles without a phone: block or allow, task wp-363.
-// 2026-11-11 21:02 +03: missing keys show the 3.6.2 behaviour, same fallback as the login code, task wp-363.
+// users in required roles without a phone: block or allow.
+// missing keys show the 3.6.2 behaviour, same fallback as the login code.
 $kwtsms_no_phone_action   = $kwtsms_general['no_phone_action'] ?? 'allow';
 $kwtsms_pwl_verified_only = ! empty( $kwtsms_general['pwl_verified_only'] );
 
@@ -235,7 +235,7 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 					<?php if ( $kwtsms_no_phone_count > 0 ) : ?>
 					<p class="description" style="margin-top:8px;background:var(--kwtsms-brand-soft-2,#fff8ed);border-left:3px solid var(--kwtsms-brand,#FFA200);padding:8px 12px;border-radius:0 3px 3px 0;">
 						<?php
-						// 2026-11-11 20:43 +03: the notice follows the no-phone setting below, task wp-363.
+						// the notice follows the no-phone setting below.
 						if ( 'allow' === $kwtsms_no_phone_action ) {
 							printf(
 								/* translators: 1: number of users without phone, 2: opening link tag, 3: closing link tag */
@@ -259,8 +259,8 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 				</td>
 			</tr>
 
-			<?php // 2026-11-11 20:43 +03: what happens to users in required roles with no phone saved, task wp-363. ?>
-			<?php // 2026-11-11 21:02 +03: id is the target of the upgrade notice link, task wp-363. ?>
+			<?php // what happens to users in required roles with no phone saved. ?>
+			<?php // id is the target of the upgrade notice link. ?>
 			<tr id="kwtsms-strict-login">
 				<th scope="row"><?php esc_html_e( 'Users in required roles without a phone number', 'kwtsms' ); ?></th>
 				<td>
@@ -279,7 +279,7 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 				</td>
 			</tr>
 
-			<?php // 2026-11-11 21:02 +03: SMS-only login uses only phones confirmed by a code, task wp-363. ?>
+			<?php // SMS-only login uses only phones confirmed by a code. ?>
 			<tr>
 				<th scope="row"><?php esc_html_e( 'SMS login uses only phone numbers confirmed by a code', 'kwtsms' ); ?></th>
 				<td>
@@ -570,7 +570,7 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 				<td>
 					<textarea name="kwtsms_otp_general[blocked_phones]" id="kwtsms_blocked_phones"
 						rows="6" class="large-text code"
-						<?php /* 2026-11-05 11:21 +03: placeholder 965XXXXXXXX replaces real-looking Kuwait numbers, int-testnumber. */ ?>
+						<?php /* placeholder 965XXXXXXXX replaces real-looking Kuwait numbers. */ ?>
 						placeholder="965XXXXXXXX&#10;965XXXXXXXX"><?php echo esc_textarea( $kwtsms_blocked_phones ); ?></textarea>
 					<p class="description">
 						<?php esc_html_e( 'One per line or comma-separated, with country code (digits only). These numbers will never receive OTP SMS. Blocked requests return a silent success to prevent enumeration.', 'kwtsms' ); ?>
@@ -735,7 +735,7 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 						// Show relative path using wp_upload_dir() per WP.org guidelines.
 						$kwtsms_upload      = wp_upload_dir();
 						$kwtsms_content_rel = basename( dirname( $kwtsms_upload['basedir'] ) );
-						$kwtsms_log_path    = $kwtsms_content_rel . '/uploads/kwtsms-logs/'; // 2026-11-11 12:51 +03: folder only, the file name is random (security fix).
+						$kwtsms_log_path    = $kwtsms_content_rel . '/uploads/kwtsms-logs/'; // folder only, the file name is random (security fix).
 						printf(
 							/* translators: %s: path to the debug log file */
 							esc_html__( 'Log file: %s', 'kwtsms' ),

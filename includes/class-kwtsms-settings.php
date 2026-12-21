@@ -2,7 +2,7 @@
 /**
  * Settings storage and retrieval helper.
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * Text uses plain ASCII punctuation.
  *
  * All plugin settings are stored in four wp_options entries:
  *   - kwtsms_otp_general   : OTP behaviour, CAPTCHA, IPHub proxy detection
@@ -51,14 +51,14 @@ class KwtSMS_Settings {
 			'ip_allowlist'          => '',         // Newline-separated IPs or CIDRs. Allowlisted IPs skip rate limiting and proxy checks.
 			'ip_blocklist'          => '',         // Newline-separated IPs or CIDRs. Blocklisted IPs receive a silent rate-limit response.
 			'otp_required_roles'    => array( 'editor', 'author', 'contributor', 'subscriber' ), // Administrator excluded by default.
-			// 2026-11-11 20:43 +03: users in required roles with no phone saved: 'block' (show a message to
-			// contact the site admin) or 'allow' (log in without OTP, the old behaviour), task wp-363.
-			// 2026-11-11 21:02 +03: owner decision: the fallback here is the 3.6.2 behaviour ('allow').
+			// users in required roles with no phone saved: 'block' (show a message to
+			// contact the site admin) or 'allow' (log in without OTP, the old behaviour).
+			// the fallback here is the 3.6.2 behaviour ('allow').
 			// A fresh install stores 'block' on activation; an upgrade stores 'allow' once through
-			// migrate_strict_login_defaults(). Both write the value, so it never flips later, task wp-363.
+			// migrate_strict_login_defaults(). Both write the value, so it never flips later.
 			'no_phone_action'       => 'allow',
-			// 2026-11-11 21:02 +03: SMS-only login accepts only phones confirmed by a code (1) or any
-			// saved phone (0, the 3.6.2 behaviour, used as fallback). Fresh install stores 1, task wp-363.
+			// SMS-only login accepts only phones confirmed by a code (1) or any
+			// saved phone (0, the 3.6.2 behaviour, used as fallback). Fresh install stores 1.
 			'pwl_verified_only'     => 0,
 			'welcome_sms_enabled'   => 0,           // Send welcome SMS to new registrations.
 			'registration_otp_gate' => 'disabled',  // Options: disabled, optional, required.
@@ -87,9 +87,9 @@ class KwtSMS_Settings {
 				'en'      => 'Your {site_name} login code is: {otp}. Valid for {expiry_minutes} minutes. Do not share this code.',
 				'ar'      => 'رمزك: {otp}. صالح {expiry_minutes} دقيقة. {site_name}',
 			),
-			// 2026-11-05 19:07 +03: own template for WooCommerce checkout phone verification, so the code is not sent with
-			// the login wording. 2026-11-05 19:08 +03: Arabic default from marketing; if an admin clears it, build_message()
-			// sends the English text instead, wp-otp-template.
+			// own template for WooCommerce checkout phone verification, so the code is not sent with
+			// the login wording: Arabic default; if an admin clears it, build_message()
+			// sends the English text instead.
 			'checkout_otp' => array(
 				'enabled' => 1,
 				'en'      => 'Your {site_name} order verification code is: {otp}. Valid for {expiry_minutes} minutes. Do not share this code.',
@@ -119,7 +119,7 @@ class KwtSMS_Settings {
 				'en'      => '{site_name}: Your order #{order_id} has been confirmed. Total: {total}. Thank you!',
 				'ar'      => '{site_name}: تم تأكيد طلبك رقم #{order_id}. المجموع: {total}. شكرًا لك!',
 			),
-			// 2026-11-05 23:54 +03: On-Hold means awaiting payment in WooCommerce (its own on-hold email says so), not shipped; key kept so saved settings survive. q-wp-onhold
+			// On-Hold means awaiting payment in WooCommerce (its own on-hold email says so), not shipped; key kept so saved settings survive.
 			'woo_shipped'               => array(
 				'enabled' => 1,
 				'en'      => '{site_name}: Your order #{order_id} is on hold until we confirm your payment.',
@@ -260,7 +260,7 @@ class KwtSMS_Settings {
 	/**
 	 * Login settings that are strict on a fresh install and keep the 3.6.2 behaviour on upgrade.
 	 *
-	 * 2026-11-11 21:02 +03: key => array( upgrade value, fresh-install value ), task wp-363.
+	 * Each key => array( upgrade value, fresh-install value ).
 	 *
 	 * @var array
 	 */
@@ -272,7 +272,7 @@ class KwtSMS_Settings {
 	/**
 	 * Store the strict-login settings once, without touching a value already saved.
 	 *
-	 * 2026-11-11 21:02 +03: owner decision, task wp-363. Called from the upgrade routine and on
+	 * Called from the upgrade routine and on
 	 * activation. A key already in kwtsms_otp_general is never changed. For a missing key: when any
 	 * kwtSMS settings already exist (an upgrade) the 3.6.2 value is stored and the option
 	 * kwtsms_otp_strict_notice is set, so admins see a notice that stricter settings exist; with no

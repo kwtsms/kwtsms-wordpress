@@ -1,13 +1,13 @@
 /**
  * kwtSMS: Login Page JavaScript
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
  *
  * Handles the resend countdown timer and OTP resend AJAX call.
  * No jQuery dependency: uses vanilla JS only (lighter for login page).
  */
 
-// 2026-12-06 07:56 +03: colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged, no dark in wp-admin/wp-login (core has none). Why: theme tokens, #2225
+// colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged, no dark in wp-admin/wp-login (core has none). Why: theme tokens
 ( function () {
 	'use strict';
 

@@ -2,9 +2,9 @@
 Contributors: kwtsms
 Tags: sms, otp, authentication, woocommerce, login
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.6.4
+Stable tag: 3.6.5
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -143,7 +143,7 @@ Go to **kwtSMS > Integrations > WooCommerce** and enable the order status notifi
 
 = Do I need a kwtSMS account? =
 
-Yes. You need an active kwtSMS account with API access. Sign up at [kwtsms.com](https://www.kwtsms.com). API credentials (username and password) are entered in the Gateway settings page.
+Yes. You need an active kwtSMS account with API access. Sign up at [kwtsms.com](https://www.kwtsms.com/cportal/signup/?utm_source=wordpress&utm_medium=listing&utm_campaign=integrations). API credentials (username and password) are entered in the Gateway settings page.
 
 = What is the difference between Test Mode and Live Mode? =
 
@@ -199,6 +199,11 @@ International sending is disabled by default on kwtSMS accounts. Log in to your 
 8. SMS Logs: full send history with date, Sender ID, message preview, phone, type, status, and API response.
 
 == Changelog ==
+
+= 3.6.5 =
+* New: the public phone-verification pop-up and checkout box follow the visitor's dark mode.
+* Change: Arabic wording matches the kwtSMS portal.
+* Bug fixes.
 
 = 3.6.4 =
 * Bug fixes.
@@ -289,6 +294,9 @@ International sending is disabled by default on kwtSMS accounts. Log in to your 
 * Initial public release.
 
 == Upgrade Notice ==
+
+= 3.6.5 =
+Bug fixes. Update recommended.
 
 = 3.6.4 =
 Bug fixes. Update recommended.

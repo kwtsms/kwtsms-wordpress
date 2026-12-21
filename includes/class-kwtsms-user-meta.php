@@ -2,7 +2,7 @@
 /**
  * User Phone Number Meta Field.
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * Text uses plain ASCII punctuation.
  *
  * Adds a phone number field to WordPress user profiles for OTP delivery.
  * Phone numbers are normalised to international format (digits only) on save.
@@ -37,7 +37,7 @@ class KwtSMS_User_Meta {
 		add_action( 'user_register', array( $this, 'save_registration_phone' ) );
 	}
 
-	// 2026-11-11 20:47 +03: SMS-verified phone flag, task wp-363.
+	// SMS-verified phone flag.
 	// Rule: user meta kwtsms_phone_verified holds the normalized phone number to which this user
 	// received an SMS code AND entered it correctly (registration gate, 2FA login, password reset,
 	// passwordless login). A phone saved any other way (profile, admin, Add New User, plain
@@ -92,7 +92,6 @@ class KwtSMS_User_Meta {
 	 *
 	 * Displays a country-code dropdown (from allowed countries) + local number input.
 	 * The combined value (e.g. 965XXXXXXXX) is stored in kwtsms_phone user meta.
-	 * (2026-11-05 11:21 +03: 965XXXXXXXX placeholders in this file replace a real person's number, int-testnumber.)
 	 *
 	 * @param WP_User $user The user being edited.
 	 */
@@ -203,7 +202,7 @@ class KwtSMS_User_Meta {
 						. ' }'
 						. '})();';
 
-					// 2026-11-04 21:53 +03: src false, not '' (PHPStan with current WP stubs, CI red since today; inline-only handle).
+					// src false, not '' (PHPStan with current WP stubs, CI red since today; inline-only handle).
 					wp_register_script( 'kwtsms-phone-combiner', false, array(), KWTSMS_OTP_VERSION, true );
 					wp_enqueue_script( 'kwtsms-phone-combiner' );
 					wp_add_inline_script( 'kwtsms-phone-combiner', $phone_combiner_js, 'after' );

@@ -2,7 +2,7 @@
 /**
  * WooCommerce per-order custom SMS metabox.
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * Text uses plain ASCII punctuation.
  *
  * Adds a "Send Custom SMS" metabox to the WooCommerce order edit screen.
  * Compatible with both Classic Orders and HPOS (High-Performance Order Storage,
@@ -11,7 +11,7 @@
  * @package KwtSMS_OTP
  */
 
-// 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
+// Colours use theme variables, with the earlier colour as the fallback; tokens come from assets/css/admin.css.
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -139,7 +139,7 @@ class KwtSMS_Woo_Metabox {
 					name="kwtsms_custom_sms_phone"
 					value="<?php echo esc_attr( $phone ); ?>"
 					class="widefat"
-					<?php /* 2026-11-05 11:21 +03: placeholder 965XXXXXXXX replaces a real person's number, int-testnumber. */ ?>
+					<?php /* placeholder 965XXXXXXXX replaces a real person's number. */ ?>
 					placeholder="<?php esc_attr_e( 'e.g. 965XXXXXXXX', 'kwtsms' ); ?>"
 				>
 			</p>
@@ -186,7 +186,7 @@ class KwtSMS_Woo_Metabox {
 			. ' } );'
 			. '} );';
 
-		// 2026-11-04 21:53 +03: src false, not '' (PHPStan with current WP stubs, CI red since today; inline-only handle).
+		// src false, not '' (PHPStan with current WP stubs, CI red since today; inline-only handle).
 		wp_register_script( 'kwtsms-woo-metabox', false, array( 'jquery' ), KWTSMS_OTP_VERSION, true );
 		wp_enqueue_script( 'kwtsms-woo-metabox' );
 		wp_add_inline_script( 'kwtsms-woo-metabox', $metabox_js, 'after' );

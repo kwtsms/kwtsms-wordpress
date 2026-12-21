@@ -2,14 +2,14 @@
 /**
  * Admin View: Help & Support Page.
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * Text uses plain ASCII punctuation.
  *
  * Getting started guide, feature overview, troubleshooting, and support links.
  *
  * @package KwtSMS_OTP
  */
 
-// 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
+// Colours use theme variables, with the earlier colour as the fallback; tokens come from assets/css/admin.css.
 defined( 'ABSPATH' ) || exit;
 
 // phpcs:ignore Squiz.PHP.CommentedOutCode.Found -- @var KwtSMS_Admin $this, injected by admin controller.
@@ -295,7 +295,7 @@ $kwtsms_content_dir = basename( dirname( $kwtsms_upload_dir['basedir'] ) );
 			<li><?php esc_html_e( 'Go to Users in the WordPress admin menu.', 'kwtsms' ); ?></li>
 			<li><?php esc_html_e( 'Click Edit under the user\'s name.', 'kwtsms' ); ?></li>
 			<li><?php esc_html_e( 'Scroll down to the Phone Number field (added by this plugin).', 'kwtsms' ); ?></li>
-			<?php /* 2026-11-05 11:21 +03: placeholder 965XXXXXXXX replaces a real-looking Kuwait number, int-testnumber. */ ?>
+			<?php /* placeholder 965XXXXXXXX replaces a real-looking Kuwait number. */ ?>
 			<li><?php esc_html_e( 'Enter the number with country code, e.g. 965XXXXXXXX for Kuwait.', 'kwtsms' ); ?></li>
 			<li><?php esc_html_e( 'Click Update User to save.', 'kwtsms' ); ?></li>
 		</ol>

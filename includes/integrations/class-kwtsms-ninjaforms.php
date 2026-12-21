@@ -2,7 +2,7 @@
 /**
  * Ninja Forms Integration.
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * Text uses plain ASCII punctuation.
  *
  * Supports two modes, configurable per-site in the Integrations admin page:
  *

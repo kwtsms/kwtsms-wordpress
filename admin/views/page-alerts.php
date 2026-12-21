@@ -9,7 +9,7 @@
  * @package KwtSMS_OTP
  */
 
-// 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
+// Colours use theme variables, with the earlier colour as the fallback; tokens come from assets/css/admin.css.
 defined( 'ABSPATH' ) || exit;
 
 // phpcs:ignore Squiz.PHP.CommentedOutCode.Found -- @var KwtSMS_Admin $this, injected by admin controller.
@@ -63,7 +63,7 @@ $kwtsms_tpl_placeholders = array(
 						name="kwtsms_otp_alerts[admin_phones]"
 						value="<?php echo esc_attr( $kwtsms_alerts['admin_phones'] ); ?>"
 						class="regular-text"
-						<?php /* 2026-11-05 11:21 +03: placeholder 965XXXXXXXX replaces a real person's number, int-testnumber. */ ?>
+						<?php /* placeholder 965XXXXXXXX replaces a real person's number. */ ?>
 						placeholder="965XXXXXXXX, 965XXXXXXXX">
 					<p class="description"><?php esc_html_e( 'Comma-separated phone numbers with country code. All enabled alert types are sent to every number listed here.', 'kwtsms' ); ?></p>
 				</td>
@@ -210,7 +210,7 @@ $kwtsms_tpl_placeholders = array(
 		?>
 
 		<?php
-		// 2026-11-04 21:53 +03: src false, not '' (PHPStan with current WP stubs, CI red since today; inline-only handle).
+		// src false, not '' (PHPStan with current WP stubs, CI red since today; inline-only handle).
 		wp_register_script( 'kwtsms-alert-tpl-tabs', false, array(), KWTSMS_OTP_VERSION, true );
 		wp_enqueue_script( 'kwtsms-alert-tpl-tabs' );
 		wp_add_inline_script(

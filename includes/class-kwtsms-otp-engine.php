@@ -2,7 +2,7 @@
 /**
  * OTP Engine: generate, store, verify, rate-limit.
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * Text uses plain ASCII punctuation.
  *
  * Uses WordPress Transients API for ephemeral storage.
  * OTP codes are compared with hash_equals() to prevent timing attacks.
@@ -347,8 +347,8 @@ class KwtSMS_OTP_Engine {
 		set_transient( $this->cooldown_key( $identifier, $action ), 1, self::SEND_COOLDOWN );
 	}
 
-	// 2026-11-11 20:40 +03: send-time helpers, so the passwordless form takes about as long for
-	// every phone (a phone with no account gets no SMS but waits like one that does), task wp-363.
+	// send-time helpers, so the passwordless form takes about as long for
+	// every phone (a phone with no account gets no SMS but waits like one that does).
 
 	/**
 	 * Remember how long the last OTP send took (milliseconds, capped at 5000).
@@ -399,8 +399,8 @@ class KwtSMS_OTP_Engine {
 		$lang    = ( strpos( $locale, 'ar' ) === 0 ) ? 'ar' : 'en';
 		$message = $template[ $lang ] ?? $template['en'] ?? '';
 
-		// 2026-11-05 19:07 +03: if the checkout_otp Arabic text is blank (admin cleared it), send the English text rather
-		// than an empty SMS. Scoped to this template so other templates keep their behaviour, wp-otp-template.
+		// if the checkout_otp Arabic text is blank (admin cleared it), send the English text rather
+		// than an empty SMS. Scoped to this template so other templates keep their behaviour.
 		if ( 'checkout_otp' === $template_id && 'ar' === $lang && '' === trim( (string) $message ) ) {
 			$message = $template['en'] ?? '';
 		}
@@ -607,8 +607,8 @@ class KwtSMS_OTP_Engine {
 			return false;
 		}
 
-		// 2026-11-11 21:18 +03: an IPv4-mapped IPv6 address (::ffff:1.2.3.4) is compared as its IPv4 address,
-		// so IPv4 list entries also apply on hosts that report mapped addresses, task wp-363.
+		// an IPv4-mapped IPv6 address (::ffff:1.2.3.4) is compared as its IPv4 address
+		// so IPv4 list entries also apply on hosts that report mapped addresses.
 		$mapped_prefix = str_repeat( "\x00", 10 ) . "\xFF\xFF";
 		if ( 16 === strlen( $ip_bin ) && 4 === strlen( $range_bin ) && 0 === strncmp( $ip_bin, $mapped_prefix, 12 ) ) {
 			$ip_bin = substr( $ip_bin, 12 );
@@ -733,7 +733,7 @@ class KwtSMS_OTP_Engine {
 		if ( ! $this->settings->get( 'general.debug_logging', false ) ) {
 			return;
 		}
-		// 2026-11-11 13:20 +03: security fix (3.6.2 E2E test): this second writer still used the old
+		// security fix (3.6.2 E2E test): this second writer still used the old
 		// guessable uploads/kwtsms-debug.log without masking. Same protected file and masking as the API writer now.
 		$log_path = KwtSMS_API::debug_log_path( true );
 		if ( '' === $log_path ) {
@@ -926,10 +926,10 @@ class KwtSMS_OTP_Engine {
 	 *
 	 * Supports both IPv4 (e.g. 192.168.0.0/16) and IPv6 (e.g. ::1/128) ranges.
 	 *
-	 * 2026-11-11 20:48 +03: guard for servers without GMP. The IPv6 branch called gmp_* (an
+	 * guard for servers without GMP. The IPv6 branch called gmp_* (an
 	 * optional extension), so an IPv6 visitor on a host without it stopped the request with a
 	 * fatal error. Both families now use the inet_pton byte comparison in ip_matches_cidr(),
-	 * plain PHP with no extension, task wp-363.
+	 * plain PHP with no extension.
 	 *
 	 * @param string $ip   The IP address to test.
 	 * @param string $cidr The CIDR notation block to test against.

@@ -2,7 +2,7 @@
 /**
  * Passwordless Login Page: phone number entry form.
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * Text uses plain ASCII punctuation.
  *
  * Available variables:
  *
@@ -12,7 +12,7 @@
  * @package KwtSMS_OTP
  */
 
-// 2026-12-06 07:56 +03: inline colour literals replaced by var(--kwtsms-*, same literal as fallback), light look unchanged; tokens come from assets/css/admin.css. Why: theme tokens, #2225
+// Colours use theme variables, with the earlier colour as the fallback; tokens come from assets/css/admin.css.
 defined( 'ABSPATH' ) || exit;
 
 $kwtsms_error_message   = $error_message ?? '';
@@ -91,7 +91,7 @@ $kwtsms_referral_link_enabled = isset( $plugin_settings ) ? (bool) $plugin_setti
 			$kwtsms_flag_emoji = function ( $iso2 ) {
 				$chars = array();
 				foreach ( str_split( strtoupper( $iso2 ) ) as $kwtsms_c ) {
-					// 2026-11-07 00:23 +03: html_entity_decode instead of mb_chr(): mb_chr needs the mbstring extension (WordPress polyfills it only from 7.1, we support 6.0); Plugin Check error. wp-release-361.
+					// html_entity_decode instead of mb_chr(): mb_chr needs the mbstring extension (WordPress polyfills it only from 7.1, we support 6.0); Plugin Check error.
 					$chars[] = html_entity_decode( '&#' . ( 0x1F1E6 + ( ord( $kwtsms_c ) - ord( 'A' ) ) ) . ';', ENT_QUOTES, 'UTF-8' );
 				}
 				return implode( '', $chars );

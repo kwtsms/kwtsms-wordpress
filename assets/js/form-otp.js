@@ -1,7 +1,7 @@
 /**
  * form-otp.js: OTP Verification Gate for CF7, WPForms, and Elementor Pro forms.
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
  *
  * When any integration is configured in "OTP Gate" mode, this script intercepts
  * the form submit event and forces the visitor to verify their phone number via
@@ -52,7 +52,7 @@
 					/* Step 1: phone entry */
 					'<div id="kwtsms-step-phone">' +
 						'<p>' + escHtml( s.enterPhone || 'Enter your phone number to verify' ) + '</p>' +
-						// 2026-11-05 11:21 +03: fallback placeholder 965XXXXXXXX replaces a real person's number, int-testnumber.
+						// fallback placeholder 965XXXXXXXX replaces a real person's number.
 						'<input type="tel" id="kwtsms-phone-input" placeholder="' + escAttr( s.phonePlaceholder || 'e.g. 965XXXXXXXX' ) + '" autocomplete="tel" maxlength="15" />' +
 						'<div id="kwtsms-phone-error" class="kwtsms-otp-error" role="alert"></div>' +
 						'<div class="kwtsms-otp-actions">' +
@@ -90,8 +90,8 @@
 	 * This keeps the JS self-contained without requiring an extra HTTP request.
 	 */
 	function injectModalStyles() {
-		// 2026-12-06 07:56 +03: every colour is a --kwtsms-* token on the overlay; light values = the previous literals,
-		// dark values (OS setting, the modal sits on the public site) all >= 4.5:1 text contrast. Why: follow light/dark mode, #2225.
+		// every colour is a --kwtsms-* token on the overlay; light values = the previous literals
+		// dark values (OS setting, the modal sits on the public site) all >= 4.5:1 text contrast. Why: follow light/dark mode.
 		var css =
 			'#kwtsms-otp-overlay{' +
 				'--kwtsms-overlay:rgba(0,0,0,.55);--kwtsms-surface:#fff;--kwtsms-text:#434345;--kwtsms-border-strong:#ccc;' +

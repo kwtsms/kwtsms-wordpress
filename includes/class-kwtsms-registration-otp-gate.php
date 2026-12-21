@@ -2,7 +2,7 @@
 /**
  * Registration OTP Gate: verify phone number before creating a WordPress account.
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * Text uses plain ASCII punctuation.
  *
  * Flow:
  *   1. User submits the registration form with a phone number.
@@ -424,7 +424,7 @@ class KwtSMS_Registration_OTP_Gate {
 
 		// Save verified phone to user meta.
 		update_user_meta( $user_id, 'kwtsms_phone', $phone );
-		// 2026-11-11 20:47 +03: this phone just passed an SMS code, mark it verified, task wp-363.
+		// this phone just passed an SMS code, mark it verified.
 		KwtSMS_User_Meta::mark_phone_verified( $user_id, $phone );
 
 		// Log the user in immediately.

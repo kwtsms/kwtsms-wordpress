@@ -1,7 +1,7 @@
 /**
  * kwtSMS: Login Page Styles
  *
- * 2026-11-05 21:15 +03: banned dash/quote characters replaced with ASCII (SMS cost, project rule), int-dashes
+ * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
  *
  * Used on the OTP entry page (wp-login.php?action=kwtsms_otp) and the
  * passwordless login page (wp-login.php?action=kwtsms_passwordless).
@@ -10,7 +10,7 @@
  * brand overrides.  Only structural/layout rules live here.
  */
 
-/* 2026-12-06 07:55 +03: colour tokens, light values = the previous literals. wp-login.php is a core screen and core has no dark mode (WP 7.1.5), so no dark block here. Why: theme tokens, #2225 */
+/* colour tokens, light values = the previous literals. wp-login.php is a core screen and core has no dark mode (WP 7.1.5), so no dark block here. Why: theme tokens */
 :root {
 	--kwtsms-border: #ddd;
 	--kwtsms-border-faint: #eee;
