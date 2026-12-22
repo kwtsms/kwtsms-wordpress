@@ -1112,7 +1112,7 @@ class KwtSMS_Plugin {
 		if ( strlen( $normalized ) < 10 ) {
 			wp_send_json_error(
 				array(
-					'message' => __( 'Phone number is too short. Enter the country code followed by the full local number, e.g. 96512345678 (Kuwait: 965 + 8 digits, 11 digits total).', 'kwtsms' ),
+					'message' => __( 'Phone number is too short. Enter the country code followed by the full local number, e.g. 965XXXXXXXX (Kuwait: 965 + 8 digits, 11 digits total).', 'kwtsms' ),
 				)
 			);
 			return;

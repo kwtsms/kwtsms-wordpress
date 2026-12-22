@@ -1829,6 +1829,11 @@ class KwtSMS_API {
 			'ERR031' => __( 'Message was rejected due to policy violations. Please contact the site administrator.', 'kwtsms' ),
 			'ERR032' => __( 'Message was rejected as spam. Please contact the site administrator.', 'kwtsms' ),
 			'ERR033' => __( 'No SMS coverage configured. Please contact the site administrator.', 'kwtsms' ),
+			'ERR034' => __( 'The server connects through a blocked proxy or VPN. Please contact the site administrator.', 'kwtsms' ),
+			'ERR035' => __( 'Daily international SMS limit reached. Please try again later.', 'kwtsms' ),
+			'ERR036' => __( 'Emoji are not supported in SMS messages. Please contact the site administrator.', 'kwtsms' ),
+			// The API refuses plain http.
+			'ERR037' => __( 'HTTPS required. Use https://www.kwtsms.com/API/ (HTTPS). Plain http is refused from 2027-01-01.', 'kwtsms' ),
 		);
 
 		return isset( $messages[ $code ] )

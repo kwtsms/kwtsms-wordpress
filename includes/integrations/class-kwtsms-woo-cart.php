@@ -174,43 +174,81 @@ class KwtSMS_Woo_Cart {
 	 * One recovery run over the saved carts (called by process_abandoned_carts under the run lock).
 	 */
 	private function run_abandoned_carts() {
+		$carts = $this->get_carts();
+		if ( empty( $carts ) ) {
+			return;
+		}
+
+		// No template: leave every cart untouched so it is sent once a template is saved.
+		$templates = $this->plugin->settings->get_all_integration_templates();
+		if ( empty( $templates['woo_tpl_cart_abandon']['en'] ) ) {
+			$this->plugin->api->write_debug_log( 'cart_abandon', 'Skipped cart recovery run: template empty or missing' );
+			return;
+		}
+
+		$delay_minutes = (int) $this->plugin->settings->get( 'integrations.woo_cart_abandon_delay', 60 );
+		$cutoff        = time() - ( $delay_minutes * MINUTE_IN_SECONDS );
+
+		foreach ( $carts as $listed ) {
+			if ( ! $this->is_cart_due( $listed, $cutoff ) ) {
+				continue;
+			}
+
+			// The send runs outside the cart lock: a slow gateway must not block shoppers' cart updates.
+			$cart = $this->claim_due_cart( (string) $listed['phone'], $cutoff );
+			if ( null === $cart ) {
+				$this->plugin->api->write_debug_log( 'cart_abandon', 'Skipped cart recovery SMS for phone ***' . substr( (string) $listed['phone'], -3 ) . ': cart changed or busy' );
+				continue;
+			}
+
+			if ( ! $this->send_recovery_sms( $cart ) ) {
+				$this->plugin->api->write_debug_log( 'cart_abandon', 'Cart recovery SMS not sent for phone ***' . substr( (string) $cart['phone'], -3 ) . '; it is not retried' );
+			}
+		}
+	}
+
+	/**
+	 * Whether a cart record is old enough and still needs its reminder.
+	 *
+	 * @param array $cart   Cart record.
+	 * @param int   $cutoff Carts updated after this time are not abandoned yet.
+	 *
+	 * @return bool
+	 */
+	private function is_cart_due( array $cart, $cutoff ) {
+		return ! $cart['sms_sent'] && ! $cart['recovered'] && $cart['timestamp'] <= $cutoff;
+	}
+
+	/**
+	 * Mark one due cart as sent and return it, or null when it is no longer due.
+	 *
+	 * Marked and saved before the send: if the request times out after it reached
+	 * the gateway, the next run must not send the same reminder again.
+	 *
+	 * @param string $phone  Normalized phone number.
+	 * @param int    $cutoff Carts updated after this time are not abandoned yet.
+	 *
+	 * @return array|null
+	 */
+	private function claim_due_cart( $phone, $cutoff ) {
+		$claimed = null;
 		$this->with_cart_lock(
-			function () {
+			function () use ( $phone, $cutoff, &$claimed ) {
 				$carts = $this->get_carts();
-				if ( empty( $carts ) ) {
-					return;
-				}
-
-				// No template: leave every cart untouched so it is sent once a template is saved.
-				$templates = $this->plugin->settings->get_all_integration_templates();
-				if ( empty( $templates['woo_tpl_cart_abandon']['en'] ) ) {
-					$this->plugin->api->write_debug_log( 'cart_abandon', 'Skipped cart recovery run: template empty or missing' );
-					return;
-				}
-
-				$delay_minutes = (int) $this->plugin->settings->get( 'integrations.woo_cart_abandon_delay', 60 );
-				$cutoff        = time() - ( $delay_minutes * MINUTE_IN_SECONDS );
-
 				foreach ( $carts as &$cart ) {
-					if ( $cart['sms_sent'] || $cart['recovered'] ) {
-						continue;
-					}
-					if ( $cart['timestamp'] > $cutoff ) {
-						continue; // Not yet old enough.
-					}
-
-					// Mark and save before the send: if the request times out after it reached
-					// the gateway, the next run must not send the same reminder again.
-					$cart['sms_sent'] = true;
-					update_option( self::CARTS_OPTION, wp_json_encode( $carts ), false );
-
-					if ( ! $this->send_recovery_sms( $cart ) ) {
-						$this->plugin->api->write_debug_log( 'cart_abandon', 'Cart recovery SMS not sent for phone ***' . substr( (string) $cart['phone'], -3 ) . '; it is not retried' );
+					if ( $cart['phone'] === $phone && $this->is_cart_due( $cart, $cutoff ) ) {
+						$cart['sms_sent'] = true;
+						$claimed          = $cart;
+						break;
 					}
 				}
 				unset( $cart );
+				if ( null !== $claimed ) {
+					update_option( self::CARTS_OPTION, wp_json_encode( $carts ), false );
+				}
 			}
 		);
+		return $claimed;
 	}
 
 	/**
@@ -308,7 +346,8 @@ class KwtSMS_Woo_Cart {
 	 *
 	 * Prevents concurrent read-modify-write races on the cart option. Falls back
 	 * gracefully on non-MySQL environments (e.g. SQLite in WP Playground) where
-	 * GET_LOCK is not supported.
+	 * GET_LOCK is not supported (NULL). When another request keeps the lock for
+	 * 5 seconds, the callback is skipped: writing without the lock would lose carts.
 	 *
 	 * @param callable $callback Callback to execute inside the lock.
 	 */
@@ -317,7 +356,13 @@ class KwtSMS_Woo_Cart {
 		$lock_name = $wpdb->prefix . 'kwtsms_cart_lock'; // Per site: MySQL lock names are server-wide.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$locked = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $lock_name ) );
+		if ( '0' === (string) $locked ) {
+			$this->plugin->api->write_debug_log( 'cart_abandon', 'Skipped cart update: the cart list is busy' );
+			return;
+		}
 		try {
+			// Another request may have saved the list since this one first read it.
+			wp_cache_delete( self::CARTS_OPTION, 'options' );
 			$callback();
 		} finally {
 			if ( '1' === (string) $locked ) {
