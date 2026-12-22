@@ -178,9 +178,9 @@ class KwtSMS_Registration_OTP_Gate {
 			return $errors;
 		}
 
-		$raw_pass = isset( $_POST['pass1'] ) ? sanitize_text_field( wp_unslash( $_POST['pass1'] ) ) : '';
+		$raw_pass = isset( $_POST['pass1'] ) ? (string) wp_unslash( $_POST['pass1'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a password must stay as typed.
 		if ( '' === $raw_pass && isset( $_POST['password'] ) ) {
-			$raw_pass = sanitize_text_field( wp_unslash( $_POST['password'] ) );
+			$raw_pass = (string) wp_unslash( $_POST['password'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a password must stay as typed.
 		}
 		$password = $raw_pass;
 
@@ -250,7 +250,12 @@ class KwtSMS_Registration_OTP_Gate {
 			return $errors;
 		}
 
-		$raw_pass = isset( $_POST['password'] ) ? sanitize_text_field( wp_unslash( $_POST['password'] ) ) : ( isset( $_POST['pass1'] ) ? sanitize_text_field( wp_unslash( $_POST['pass1'] ) ) : '' );
+		$raw_pass = '';
+		if ( isset( $_POST['password'] ) ) {
+			$raw_pass = (string) wp_unslash( $_POST['password'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a password must stay as typed.
+		} elseif ( isset( $_POST['pass1'] ) ) {
+			$raw_pass = (string) wp_unslash( $_POST['pass1'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a password must stay as typed.
+		}
 		$password = $raw_pass;
 
 		$result = $this->send_registration_otp( $username, $email, $password, $phone );

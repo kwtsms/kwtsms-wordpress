@@ -246,7 +246,7 @@ wp_localize_script(
 			'save'         => __( 'Save', 'kwtsms' ),
 			'requestFail'  => __( 'Request failed. Try again.', 'kwtsms' ),
 			'enterPhone'   => __( 'Please enter a phone number.', 'kwtsms' ),
-			'tooShort'     => __( 'Number too short. Include country code, e.g. 96512345678.', 'kwtsms' ),
+			'tooShort'     => __( 'Number too short. Include country code, e.g. 965XXXXXXXX.', 'kwtsms' ),
 		),
 	)
 );

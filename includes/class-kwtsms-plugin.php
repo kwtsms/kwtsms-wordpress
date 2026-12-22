@@ -527,7 +527,7 @@ class KwtSMS_Plugin {
 		}
 
 		$username = sanitize_text_field( wp_unslash( $_POST['username'] ?? '' ) );
-		$password = sanitize_text_field( wp_unslash( $_POST['password'] ?? '' ) );
+		$password = (string) wp_unslash( $_POST['password'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a password must stay as typed.
 
 		if ( empty( $username ) || empty( $password ) ) {
 			wp_send_json_error( array( 'message' => __( 'Username and password are required.', 'kwtsms' ) ) );
@@ -1112,7 +1112,7 @@ class KwtSMS_Plugin {
 		if ( strlen( $normalized ) < 10 ) {
 			wp_send_json_error(
 				array(
-					'message' => __( 'Phone number is too short. Enter the country code followed by the full local number, e.g. 96512345678 (Kuwait: 965 + 8 digits, 11 digits total).', 'kwtsms' ),
+					'message' => __( 'Phone number is too short. Enter the country code followed by the full local number, e.g. 965XXXXXXXX (Kuwait: 965 + 8 digits, 11 digits total).', 'kwtsms' ),
 				)
 			);
 			return;
