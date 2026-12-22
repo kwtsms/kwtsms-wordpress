@@ -975,7 +975,7 @@ class KwtSMS_Admin {
 					/* translators: %s: total purchased SMS credits */
 					'ofPurchased'        => __( '· of %s purchased', 'kwtsms' ),
 					'testPhoneMissing'   => __( 'Please enter a test phone number first.', 'kwtsms' ),
-					'phoneTooShort'      => __( 'Number is too short. Enter the country code followed by the full local number, e.g. 96512345678 (Kuwait: 965 + 8 digits).', 'kwtsms' ),
+					'phoneTooShort'      => __( 'Number is too short. Enter the country code followed by the full local number, e.g. 965XXXXXXXX (Kuwait: 965 + 8 digits).', 'kwtsms' ),
 					'testModeResult'     => __( 'Test mode ON: message queued in kwtSMS account queue, will not be delivered. Delete to recover credits.', 'kwtsms' ),
 					'testSmsResult'      => __( 'SMS delivered to %phone%. Check your messages.', 'kwtsms' ),
 					'testSmsFailed'      => __( 'Send failed. Check your API credentials and phone number.', 'kwtsms' ),
