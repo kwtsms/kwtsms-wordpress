@@ -527,7 +527,7 @@ class KwtSMS_Plugin {
 		}
 
 		$username = sanitize_text_field( wp_unslash( $_POST['username'] ?? '' ) );
-		$password = sanitize_text_field( wp_unslash( $_POST['password'] ?? '' ) );
+		$password = (string) wp_unslash( $_POST['password'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a password must stay as typed.
 
 		if ( empty( $username ) || empty( $password ) ) {
 			wp_send_json_error( array( 'message' => __( 'Username and password are required.', 'kwtsms' ) ) );
