@@ -272,10 +272,10 @@ msgstr "يرجى إدخال رقم هاتف للاختبار أولاً."
 #: admin/class-kwtsms-admin.php:965
 msgid ""
 "Number is too short. Enter the country code followed by the full local "
-"number, e.g. 96512345678 (Kuwait: 965 + 8 digits)."
+"number, e.g. 965XXXXXXXX (Kuwait: 965 + 8 digits)."
 msgstr ""
 "الرقم قصير جداً. أدخل رمز الدولة متبوعاً بالرقم المحلي كاملاً، مثال: "
-"96512345678 (الكويت: 965 + 8 أرقام)."
+"965XXXXXXXX (الكويت: 965 + 8 أرقام)."
 
 #: admin/class-kwtsms-admin.php:966
 msgid ""
@@ -689,16 +689,12 @@ msgstr "اختبار البوابة"
 msgid "Test Phone Number"
 msgstr "رقم هاتف الاختبار"
 
-#: admin/views/page-gateway.php:331
-msgid "e.g. 96512345678"
-msgstr "مثال: 96512345678"
-
 #: admin/views/page-gateway.php:332
 msgid ""
 "Enter the full number with country code. e.g. Kuwait: 965 + 8 digits = "
-"96512345678 (11 digits total)."
+"965XXXXXXXX (11 digits total)."
 msgstr ""
-"أدخل الرقم كاملاً مع رمز الدولة. مثال: الكويت: 965 + 8 أرقام = 96512345678 "
+"أدخل الرقم كاملاً مع رمز الدولة. مثال: الكويت: 965 + 8 أرقام = 965XXXXXXXX "
 "(11 رقماً)."
 
 #: admin/views/page-gateway.php:335
@@ -3248,6 +3244,7 @@ msgstr "الدور"
 msgid "Phone Number"
 msgstr "رقم الهاتف"
 
+#: admin/views/page-gateway.php:331
 #: admin/views/page-users-no-phone.php:200 includes/class-kwtsms-plugin.php:479
 #: includes/class-kwtsms-user-meta.php:281
 #: includes/integrations/class-kwtsms-woo-metabox.php:142
@@ -3293,8 +3290,8 @@ msgid "Please enter a phone number."
 msgstr "يرجى إدخال رقم هاتف."
 
 #: admin/views/page-users-no-phone.php:249
-msgid "Number too short. Include country code, e.g. 96512345678."
-msgstr "الرقم قصير جداً. أدخل رمز الدولة، مثال: 96512345678."
+msgid "Number too short. Include country code, e.g. 965XXXXXXXX."
+msgstr "الرقم قصير جداً. أدخل رمز الدولة، مثال: 965XXXXXXXX."
 
 #: includes/class-kwtsms-api.php:239
 msgid "SMS sending is disabled. Enable it in kwtSMS > General Settings."
@@ -3837,10 +3834,10 @@ msgstr "قيمة الرمز المميز غير صالحة."
 #: includes/class-kwtsms-plugin.php:1043
 msgid ""
 "Phone number is too short. Enter the country code followed by the full local "
-"number, e.g. 96512345678 (Kuwait: 965 + 8 digits, 11 digits total)."
+"number, e.g. 965XXXXXXXX (Kuwait: 965 + 8 digits, 11 digits total)."
 msgstr ""
 "رقم الهاتف قصير جداً. أدخل رمز الدولة متبوعاً بالرقم المحلي كاملاً، مثال: "
-"96512345678 (الكويت: 965 + 8 أرقام، 11 رقماً)."
+"965XXXXXXXX (الكويت: 965 + 8 أرقام، 11 رقماً)."
 
 #: includes/class-kwtsms-registration-otp-gate.php:122
 msgid "Verification expired. Please register again."
