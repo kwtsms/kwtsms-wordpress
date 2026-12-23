@@ -294,7 +294,7 @@
 		// Reject numbers that are too short: must have country code + local number (min 10 digits).
 		const digitsNorm = phone.replace( /^\+/, '' ).replace( /^00/, '' ).replace( /\D/g, '' );
 		if ( digitsNorm.length < 10 ) {
-			$result.text( s.phoneTooShort || 'Number is too short. Enter the country code followed by the full local number, e.g. 96512345678 (Kuwait: 965 + 8 digits).' ).css( 'color', 'var(--kwtsms-danger,#dc3232)' );
+			$result.text( s.phoneTooShort || 'Number is too short. Enter the country code followed by the full local number, e.g. 965XXXXXXXX (Kuwait: 965 + 8 digits).' ).css( 'color', 'var(--kwtsms-danger,#dc3232)' );
 			return;
 		}
 

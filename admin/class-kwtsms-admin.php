@@ -564,7 +564,9 @@ class KwtSMS_Admin {
 
 		// Auto-verify when credentials are new or changed.
 		if ( ! $creds_unchanged && ! empty( $api_username_raw ) && ! empty( $api_password_raw ) ) {
-			$api               = new KwtSMS_API( $api_username_raw, $api_password_raw, false );
+			$api = new KwtSMS_API( $api_username_raw, $api_password_raw, false );
+			// The new password must be checked by the gateway, not answered from the cache.
+			KwtSMS_API::clear_sender_cache( $api_username_raw );
 			$sender_ids_result = $api->get_sender_ids();
 
 			if ( is_wp_error( $sender_ids_result ) ) {
@@ -718,10 +720,10 @@ class KwtSMS_Admin {
 		$update_wpforms = in_array( $section, array( 'all', 'wpforms' ), true );
 		$update_nf      = in_array( $section, array( 'all', 'nf' ), true );
 
-		// Tab-specific subsections: each sub-tab saves only its own fields, not overwritten by the parent 'woo' save.
-		$update_stock_alerts     = in_array( $section, array( 'all', 'stock_alerts' ), true );
-		$update_multivendor      = in_array( $section, array( 'all', 'multivendor' ), true );
-		$update_cart_abandonment = in_array( $section, array( 'all', 'cart_abandonment' ), true );
+		// The WooCommerce page is one form: its 'woo' save carries these fields too.
+		$update_stock_alerts     = in_array( $section, array( 'all', 'woo', 'stock_alerts' ), true );
+		$update_multivendor      = in_array( $section, array( 'all', 'woo', 'multivendor' ), true );
+		$update_cart_abandonment = in_array( $section, array( 'all', 'woo', 'cart_abandonment' ), true );
 
 		if ( $update_woo ) {
 			$sanitized['woo_enabled']               = ! empty( $raw['woo_enabled'] ) ? 1 : 0;
@@ -738,6 +740,23 @@ class KwtSMS_Admin {
 					);
 				}
 			}
+		}
+
+		// Custom order status templates: submitted slugs replace their stored entry; others are kept.
+		if ( $update_woo && isset( $raw['woo_custom_status_tpl'] ) && is_array( $raw['woo_custom_status_tpl'] ) ) {
+			$custom_tpl = is_array( $current['woo_custom_status_tpl'] ?? null ) ? $current['woo_custom_status_tpl'] : array();
+			foreach ( $raw['woo_custom_status_tpl'] as $status_slug => $status_raw ) {
+				$status_slug = sanitize_key( $status_slug );
+				if ( '' === $status_slug || ! is_array( $status_raw ) ) {
+					continue;
+				}
+				$custom_tpl[ $status_slug ] = array(
+					'enabled' => ! empty( $status_raw['enabled'] ) ? 1 : 0,
+					'en'      => $this->sanitize_template_content( $status_raw['en'] ?? '' ),
+					'ar'      => $this->sanitize_template_content( $status_raw['ar'] ?? '' ),
+				);
+			}
+			$sanitized['woo_custom_status_tpl'] = $custom_tpl;
 		}
 
 		// D1+D2: Stock alerts (saved from stock_alerts tab).
@@ -854,8 +873,8 @@ class KwtSMS_Admin {
 		$tpl_keys = array( 'tpl_user_register', 'tpl_wp_login', 'tpl_post_published', 'tpl_comment_posted', 'tpl_core_update' );
 		foreach ( $tpl_keys as $tkey ) {
 			$out[ $tkey ] = array(
-				'en' => $this->sanitize_template_content( $raw[ $tkey . '_en' ] ?? '' ),
-				'ar' => $this->sanitize_template_content( $raw[ $tkey . '_ar' ] ?? '' ),
+				'en' => $this->sanitize_template_content( $raw[ $tkey ]['en'] ?? '' ),
+				'ar' => $this->sanitize_template_content( $raw[ $tkey ]['ar'] ?? '' ),
 			);
 		}
 
@@ -958,6 +977,9 @@ class KwtSMS_Admin {
 				),
 				'strings'               => array(
 					'verifying'          => __( 'Verifying...', 'kwtsms' ),
+					'login'              => __( 'Login', 'kwtsms' ),
+					'saveAndVerify'      => __( 'Save & Verify Credentials', 'kwtsms' ),
+					'sendTestSms'        => __( 'Send Test SMS', 'kwtsms' ),
 					'verified'           => __( 'Credentials verified!', 'kwtsms' ),
 					'error'              => __( 'Verification failed.', 'kwtsms' ),
 					'sending'            => __( 'Sending...', 'kwtsms' ),
@@ -975,7 +997,7 @@ class KwtSMS_Admin {
 					/* translators: %s: total purchased SMS credits */
 					'ofPurchased'        => __( '· of %s purchased', 'kwtsms' ),
 					'testPhoneMissing'   => __( 'Please enter a test phone number first.', 'kwtsms' ),
-					'phoneTooShort'      => __( 'Number is too short. Enter the country code followed by the full local number, e.g. 96512345678 (Kuwait: 965 + 8 digits).', 'kwtsms' ),
+					'phoneTooShort'      => __( 'Number is too short. Enter the country code followed by the full local number, e.g. 965XXXXXXXX (Kuwait: 965 + 8 digits).', 'kwtsms' ),
 					'testModeResult'     => __( 'Test mode ON: message queued in kwtSMS account queue, will not be delivered. Delete to recover credits.', 'kwtsms' ),
 					'testSmsResult'      => __( 'SMS delivered to %phone%. Check your messages.', 'kwtsms' ),
 					'testSmsFailed'      => __( 'Send failed. Check your API credentials and phone number.', 'kwtsms' ),
@@ -1330,7 +1352,8 @@ class KwtSMS_Admin {
 			return;
 		}
 
-		$gw                         = get_option( 'kwtsms_otp_gateway', array() );
+		$gw = get_option( 'kwtsms_otp_gateway', array() );
+		KwtSMS_API::clear_sender_cache( $gw['api_username'] ?? '' );
 		$gw['credentials_verified'] = 0;
 		$gw['api_username']         = '';
 		$gw['api_password']         = '';
@@ -1632,12 +1655,15 @@ class KwtSMS_Admin {
 		$today_count  = 0;
 		$today_start  = strtotime( 'today midnight' );
 		$failed_count = 0;
+		$unconfirmed  = 0;
 
 		foreach ( $log as $entry ) {
 			if ( isset( $entry['time'] ) && $entry['time'] >= $today_start ) {
 				++$today_count;
 				if ( 'failed' === ( $entry['status'] ?? '' ) ) {
 					++$failed_count;
+				} elseif ( 'unconfirmed' === ( $entry['status'] ?? '' ) ) {
+					++$unconfirmed;
 				}
 			}
 		}
@@ -1671,6 +1697,9 @@ class KwtSMS_Admin {
 				<?php if ( $failed_count > 0 ) : ?>
 				<span style="color:var(--kwtsms-danger,#dc3232);">(<?php echo (int) $failed_count; ?> <?php esc_html_e( 'failed', 'kwtsms' ); ?>)</span>
 				<?php endif; ?>
+				<?php if ( $unconfirmed > 0 ) : ?>
+				<span style="color:var(--kwtsms-brand-dark,#c68000);">(<?php echo (int) $unconfirmed; ?> <?php esc_html_e( 'unconfirmed', 'kwtsms' ); ?>)</span>
+				<?php endif; ?>
 			</p>
 
 			<?php if ( ! empty( $log ) ) : ?>
@@ -1689,8 +1718,9 @@ class KwtSMS_Admin {
 						<td style="padding:2px 4px;"><?php echo esc_html( date_i18n( get_option( 'time_format' ), $entry['time'] ?? 0 ) ); ?></td>
 						<td style="padding:2px 4px;"><?php echo esc_html( $entry['phone'] ?? '' ); ?></td>
 						<td style="padding:2px 4px;"><?php echo esc_html( $entry['sender_id'] ?? '' ); ?></td>
-						<td style="padding:2px 4px;color:<?php echo 'sent' === ( $entry['status'] ?? '' ) ? 'var(--kwtsms-ok-2,#46b450)' : 'var(--kwtsms-danger,#dc3232)'; ?>;">
-							<?php echo 'sent' === ( $entry['status'] ?? '' ) ? esc_html__( 'Sent', 'kwtsms' ) : esc_html__( 'Failed', 'kwtsms' ); ?>
+						<?php list( $status_label, $status_color ) = KwtSMS_API::status_display( $entry['status'] ?? '' ); ?>
+						<td style="padding:2px 4px;color:<?php echo esc_attr( $status_color ); ?>;">
+							<?php echo esc_html( $status_label ); ?>
 						</td>
 					</tr>
 					<?php endforeach; ?>

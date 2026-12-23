@@ -85,7 +85,7 @@ class KwtSMS_Woo_Stock {
 			'woo_tpl_low_stock',
 			array(
 				'{site_name}'    => get_bloginfo( 'name' ),
-				'{product_name}' => $product->get_name(),
+				'{product_name}' => KwtSMS_API::clean_title( $product->get_name() ),
 				'{quantity}'     => (string) $product->get_stock_quantity(),
 			)
 		);
@@ -101,7 +101,7 @@ class KwtSMS_Woo_Stock {
 			'woo_tpl_no_stock',
 			array(
 				'{site_name}'    => get_bloginfo( 'name' ),
-				'{product_name}' => $product->get_name(),
+				'{product_name}' => KwtSMS_API::clean_title( $product->get_name() ),
 			)
 		);
 	}
@@ -121,7 +121,7 @@ class KwtSMS_Woo_Stock {
 			'woo_tpl_backorder',
 			array(
 				'{site_name}'    => get_bloginfo( 'name' ),
-				'{product_name}' => $product->get_name(),
+				'{product_name}' => KwtSMS_API::clean_title( $product->get_name() ),
 			)
 		);
 	}
@@ -152,7 +152,7 @@ class KwtSMS_Woo_Stock {
 			'woo_tpl_new_product',
 			array(
 				'{site_name}'    => get_bloginfo( 'name' ),
-				'{product_name}' => $post->post_title,
+				'{product_name}' => KwtSMS_API::clean_title( $post->post_title ),
 			)
 		);
 	}
@@ -192,7 +192,7 @@ class KwtSMS_Woo_Stock {
 			'woo_tpl_back_in_stock',
 			array(
 				'{site_name}'    => get_bloginfo( 'name' ),
-				'{product_name}' => $product->get_name(),
+				'{product_name}' => KwtSMS_API::clean_title( $product->get_name() ),
 			)
 		);
 		if ( '' === $tpl ) {

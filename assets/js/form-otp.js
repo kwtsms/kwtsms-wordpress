@@ -273,7 +273,7 @@
 				}
 			},
 			error: function () {
-				showPhoneError( 'Network error. Please try again.' );
+				showPhoneError( s.networkError );
 			},
 			complete: function () {
 				$btn.prop( 'disabled', false ).text( s.sendCode || 'Send Code' );
@@ -290,7 +290,7 @@
 		showCodeError( '' );
 
 		if ( ! code ) {
-			showCodeError( 'Please enter the verification code.' );
+			showCodeError( s.codeMissing );
 			return;
 		}
 
@@ -341,7 +341,7 @@
 				}
 			},
 			error: function () {
-				showCodeError( 'Network error. Please try again.' );
+				showCodeError( s.networkError );
 			},
 			complete: function () {
 				$btn.prop( 'disabled', false ).text( s.verifyCode || 'Verify' );

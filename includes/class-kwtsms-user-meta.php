@@ -387,11 +387,9 @@ class KwtSMS_User_Meta {
 	 * Stored as kwtsms_phone user meta after successful registration.
 	 */
 	public function render_registration_phone_field() {
-		// Re-populate field on validation failure. Verify WP registration nonce before accessing POST.
-		$phone = '';
-		if ( wp_verify_nonce( sanitize_key( wp_unslash( $_POST['_wpnonce'] ?? '' ) ), 'register' ) ) {
-			$phone = sanitize_text_field( wp_unslash( $_POST['kwtsms_phone_reg'] ?? '' ) );
-		}
+		// Re-populate the field after a validation error. Core's registration form has no nonce.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$phone = sanitize_text_field( wp_unslash( $_POST['kwtsms_phone_reg'] ?? '' ) );
 		?>
 		<p>
 			<label for="kwtsms_phone_reg">
@@ -427,10 +425,12 @@ class KwtSMS_User_Meta {
 	 * @return WP_Error
 	 */
 	public function validate_registration_phone( $errors, $sanitized_user_login, $user_email ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed
-		// Verify WP registration nonce before accessing POST data.
-		if ( ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['_wpnonce'] ?? '' ) ), 'register' ) ) {
+		// Only for core's registration form, which has no nonce.
+		if ( ! did_action( 'login_form_register' ) ) {
 			return $errors;
 		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$phone = sanitize_text_field( wp_unslash( $_POST['kwtsms_phone_reg'] ?? '' ) );
 
 		if ( '' === $phone ) {
@@ -455,11 +455,12 @@ class KwtSMS_User_Meta {
 	 * @param int $user_id Newly created user ID.
 	 */
 	public function save_registration_phone( $user_id ) {
-		// Verify the WordPress registration nonce before accessing POST data.
-		if ( ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['_wpnonce'] ?? '' ) ), 'register' ) ) {
+		// Only for core's registration form, which has no nonce.
+		if ( ! did_action( 'login_form_register' ) ) {
 			return;
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$phone = sanitize_text_field( wp_unslash( $_POST['kwtsms_phone_reg'] ?? '' ) );
 
 		if ( '' === $phone ) {

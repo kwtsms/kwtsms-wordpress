@@ -128,9 +128,9 @@
 	/**
 	 * Start the resend cooldown countdown.
 	 */
-	function startCountdown() {
+	function startCountdown( seconds ) {
 		btn.disabled = true;
-		timer = cooldown;
+		timer = seconds || cooldown;
 		updateBtnText();
 
 		interval = setInterval( function () {
@@ -138,7 +138,7 @@
 			if ( timer <= 0 ) {
 				clearInterval( interval );
 				btn.disabled = false;
-				btn.textContent = getLabel( 'Resend code' );
+				btn.textContent = btn.dataset.label;
 			} else {
 				updateBtnText();
 			}
@@ -146,15 +146,12 @@
 	}
 
 	function updateBtnText() {
-		btn.textContent = getLabel( 'Resend code' ) + ' (' + timer + ')';
+		btn.textContent = btn.dataset.label + ' (' + timer + ')';
 	}
 
-	function getLabel( base ) {
-		return base;
-	}
 
 	// Start countdown immediately on page load.
-	startCountdown();
+	startCountdown( parseInt( btn.dataset.first, 10 ) );
 
 	/**
 	 * Prevent double-submission of the OTP form.
@@ -220,27 +217,27 @@
 				if ( msgSpan ) {
 					msgSpan.textContent = resp.data && resp.data.message
 						? resp.data.message
-						: 'A new code has been sent.';
+						: btn.dataset.sent;
 					msgSpan.style.color = 'var(--kwtsms-ok-2,#46b450)';
 				}
 				startCountdown();
 			} else {
-				const msg = resp.data && resp.data.message ? resp.data.message : 'Could not resend. Please try again.';
+				const msg = resp.data && resp.data.message ? resp.data.message : btn.dataset.failed;
 				if ( msgSpan ) {
 					msgSpan.textContent = msg;
 					msgSpan.style.color = 'var(--kwtsms-danger,#dc3232)';
 				}
 				btn.disabled = false;
-				btn.textContent = getLabel( 'Resend code' );
+				btn.textContent = btn.dataset.label;
 			}
 		} )
 		.catch( function () {
 			if ( msgSpan ) {
-				msgSpan.textContent = 'Network error. Please try again.';
+				msgSpan.textContent = btn.dataset.offline;
 				msgSpan.style.color = 'var(--kwtsms-danger,#dc3232)';
 			}
 			btn.disabled = false;
-			btn.textContent = getLabel( 'Resend code' );
+			btn.textContent = btn.dataset.label;
 		} );
 	} );
 

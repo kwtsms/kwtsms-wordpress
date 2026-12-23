@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: kwtSMS: OTP & SMS Notifications 3.6.5\n"
+"Project-Id-Version: kwtSMS: OTP & SMS Notifications 3.7.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/kwtsms\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -268,7 +268,7 @@ msgid "Please enter a test phone number first."
 msgstr ""
 
 #: admin/class-kwtsms-admin.php:977
-msgid "Number is too short. Enter the country code followed by the full local number, e.g. 96512345678 (Kuwait: 965 + 8 digits)."
+msgid "Number is too short. Enter the country code followed by the full local number, e.g. 965XXXXXXXX (Kuwait: 965 + 8 digits)."
 msgstr ""
 
 #: admin/class-kwtsms-admin.php:978
@@ -692,12 +692,8 @@ msgstr ""
 msgid "Test Phone Number"
 msgstr ""
 
-#: admin/views/page-gateway.php:331
-msgid "e.g. 96512345678"
-msgstr ""
-
 #: admin/views/page-gateway.php:332
-msgid "Enter the full number with country code. e.g. Kuwait: 965 + 8 digits = 96512345678 (11 digits total)."
+msgid "Enter the full number with country code. e.g. Kuwait: 965 + 8 digits = 965XXXXXXXX (11 digits total)."
 msgstr ""
 
 #: admin/views/page-gateway.php:335
@@ -2741,6 +2737,7 @@ msgstr ""
 msgid "Phone Number"
 msgstr ""
 
+#: admin/views/page-gateway.php:331
 #: admin/views/page-users-no-phone.php:200
 #: includes/class-kwtsms-plugin.php:503
 #: includes/class-kwtsms-user-meta.php:331
@@ -2783,7 +2780,7 @@ msgid "Please enter a phone number."
 msgstr ""
 
 #: admin/views/page-users-no-phone.php:249
-msgid "Number too short. Include country code, e.g. 96512345678."
+msgid "Number too short. Include country code, e.g. 965XXXXXXXX."
 msgstr ""
 
 #: includes/class-kwtsms-api.php:239
@@ -2950,6 +2947,22 @@ msgstr ""
 
 #: includes/class-kwtsms-api.php:1826
 msgid "No SMS coverage configured. Please contact the site administrator."
+msgstr ""
+
+#: includes/class-kwtsms-api.php:1832
+msgid "The server connects through a blocked proxy or VPN. Please contact the site administrator."
+msgstr ""
+
+#: includes/class-kwtsms-api.php:1833
+msgid "Daily international SMS limit reached. Please try again later."
+msgstr ""
+
+#: includes/class-kwtsms-api.php:1834
+msgid "Emoji are not supported in SMS messages. Please contact the site administrator."
+msgstr ""
+
+#: includes/class-kwtsms-api.php:1828
+msgid "HTTPS required. Use https://www.kwtsms.com/API/ (HTTPS). Plain http is refused from 2027-01-01."
 msgstr ""
 
 #. translators: %s: internal error code
@@ -3252,7 +3265,7 @@ msgid "Invalid token hash."
 msgstr ""
 
 #: includes/class-kwtsms-plugin.php:1114
-msgid "Phone number is too short. Enter the country code followed by the full local number, e.g. 96512345678 (Kuwait: 965 + 8 digits, 11 digits total)."
+msgid "Phone number is too short. Enter the country code followed by the full local number, e.g. 965XXXXXXXX (Kuwait: 965 + 8 digits, 11 digits total)."
 msgstr ""
 
 #: includes/class-kwtsms-registration-otp-gate.php:122
@@ -3572,4 +3585,85 @@ msgstr ""
 
 #: includes/views/page-passwordless.php:157
 msgid "Send OTP Code"
+msgstr ""
+
+#: includes/class-kwtsms-api.php
+msgid "The send could not be confirmed. Check the SMS History or your kwtSMS account before sending again."
+msgstr ""
+
+#: includes/class-kwtsms-api.php
+msgid "Unconfirmed"
+msgstr ""
+
+#: admin/class-kwtsms-admin.php
+msgid "unconfirmed"
+msgstr ""
+
+msgid "The code was not sent yet. Please wait 15 seconds, then press Resend code."
+msgstr ""
+
+msgid "The code was not sent yet. Please wait 15 seconds, then register again."
+msgstr ""
+
+msgid "The code was not sent yet. Please wait 15 seconds, then place the order again."
+msgstr ""
+
+msgid "We could not confirm that the code was sent. If it arrives, enter it above and place the order again."
+msgstr ""
+
+msgid "When the code SMS cannot be sent"
+msgstr ""
+
+msgid "Decides what happens at login when the code SMS cannot be sent, for example with no SMS credits or when the gateway refuses the message. An admin email is sent when the balance is zero. When the gateway gives no answer, the code page is shown."
+msgstr ""
+
+msgid "Users who require OTP cannot log in until the code SMS can be sent. This keeps OTP enforcement intact and makes the problem visible."
+msgstr ""
+
+msgid "Users log in with password alone while the code SMS cannot be sent. Choose this only if uninterrupted access is more important than 2FA enforcement."
+msgstr ""
+
+msgid "Resend code"
+msgstr ""
+
+msgid "Could not resend. Please try again."
+msgstr ""
+
+msgid "Network error. Please try again."
+msgstr ""
+
+msgid "Please enter the verification code."
+msgstr ""
+
+msgid "Save & Verify Credentials"
+msgstr ""
+
+msgid "These users are required to verify via OTP. Until a phone is saved they cannot log in, or they log in without OTP if General Settings allows it."
+msgstr ""
+
+msgid "A user in a required role without a phone number cannot log in, or logs in without OTP if General Settings allows it."
+msgstr ""
+
+msgid "The plugin sends OTP codes and SMS notifications to the phone number stored in each user's profile. A user in a required role with no phone number on file cannot log in, or logs in without OTP if General Settings allows it. No SMS is sent to that user."
+msgstr ""
+
+msgid "Go to Users in the admin, then look for the Phone Number column. Any user showing \"-\" or a blank value has no phone on file. In a required role they cannot log in until one is added, or log in without OTP if General Settings allows it."
+msgstr ""
+
+msgid "We could not confirm that the code was sent. If it arrives, enter it. If not, press Resend code."
+msgstr ""
+
+msgid "Enter the %d-digit code from the SMS. If no SMS arrives, wait at least 15 seconds, then press Resend code."
+msgstr ""
+
+msgid "Users who require OTP cannot log in until the code SMS can be sent. This keeps OTP enforcement intact and makes the problem visible. An administrator who needs a code is locked out too; adding define( 'KWTSMS_OTP_DISABLED', true ) to wp-config.php restores access."
+msgstr ""
+
+msgid "We could not confirm that the code was sent. If it arrives, enter it. If not, register again in a few minutes."
+msgstr ""
+
+msgid "To create an account, please register on the My Account page first, where your phone is verified by SMS, or place the order as a guest."
+msgstr ""
+
+msgid "At the WooCommerce checkout, Required creates an account only after the checkout code (WooCommerce page), and Optional asks for no code."
 msgstr ""

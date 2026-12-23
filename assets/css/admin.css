@@ -893,3 +893,29 @@ body[class*="kwtsms_page_kwtsms-otp"] #footer-upgrade {
 .kwtsms-vtabs-panel.vtab-active {
 	display: block;
 }
+
+/* Phone width: let the page header wrap and stack the side tabs above their panel. */
+@media (max-width: 782px) {
+	.kwtsms-admin-header {
+		flex-wrap: wrap;
+	}
+
+	.kwtsms-admin-header .button {
+		margin: 0 !important;
+	}
+
+	.kwtsms-vtabs {
+		flex-direction: column;
+	}
+
+	.kwtsms-vtabs-nav {
+		width: auto;
+		border-right: 0;
+		border-left: 0;
+		border-bottom: 1px solid var(--kwtsms-border-strong,#ccc);
+	}
+
+	.kwtsms-vtabs > :not(.kwtsms-vtabs-nav) {
+		min-width: 0;
+	}
+}
