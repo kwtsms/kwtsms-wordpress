@@ -347,6 +347,16 @@ class KwtSMS_OTP_Engine {
 		set_transient( $this->cooldown_key( $identifier, $action ), 1, self::SEND_COOLDOWN );
 	}
 
+	/**
+	 * Allow a new send at once, after a send that did not go out.
+	 *
+	 * @param int|string $identifier User ID or phone.
+	 * @param string     $action     Action context.
+	 */
+	public function clear_send_cooldown( $identifier, string $action = '' ): void {
+		delete_transient( $this->cooldown_key( $identifier, $action ) );
+	}
+
 	// send-time helpers, so the passwordless form takes about as long for
 	// every phone (a phone with no account gets no SMS but waits like one that does).
 

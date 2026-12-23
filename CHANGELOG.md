@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.7.0] - 2026-12-27
+- New: order SMS is sent in the customer's language (WPML, Polylang, or the customer's profile language).
+- New: SMS for custom order statuses added by other plugins, off by default, with English and Arabic templates.
+- New: compatible with WooCommerce up to 11.4.
+- New: clear messages for error codes ERR034 (banned proxy or VPN), ERR035 (daily international SMS limit), ERR036 (emoji not supported) and ERR037 (HTTPS required).
+- Change: when login codes are required and the code SMS cannot be sent, the user is not logged in. The setting on the General page can allow it.
+- Change: SMS History no longer shows one-time codes. Codes in old entries are masked once at the update; this cannot be undone.
+- Change: at checkout, "Create an account" works together with the registration code.
+- Change: Arabic texts use the same words as the kwtSMS account.
+- Change: names in SMS are sent without links and are cut to 30 characters.
+- Bug fixes.
+
 ## [3.6.5] - 2026-12-20
 - New: the public phone-verification pop-up and checkout box follow the visitor's dark mode.
 - Change: Arabic wording matches the kwtSMS portal.

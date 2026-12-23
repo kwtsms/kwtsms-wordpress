@@ -119,6 +119,7 @@ class KwtSMS_Plugin {
 
 		// Welcome SMS: fires for all registrations (WC checkout, WC My Account, standard WP).
 		add_action( 'user_register', array( $this, 'maybe_send_welcome_on_register' ), 20 );
+		add_action( 'kwtsms_phone_registered', array( $this, 'maybe_send_welcome_on_register' ) );
 
 		// AJAX handlers.
 		$this->register_ajax_handlers();
@@ -194,7 +195,7 @@ class KwtSMS_Plugin {
 
 		$user    = get_userdata( $user_id );
 		$name    = $user ? $user->display_name : '';
-		$message = $this->otp->build_message( '', 'welcome_sms', array( '{name}' => $name ) );
+		$message = $this->otp->build_message( '', 'welcome_sms', array( '{name}' => KwtSMS_API::clean_name( $name ) ) );
 		$this->api->send(
 			$phone,
 			$this->settings->get( 'gateway.sender_id', '' ),
@@ -505,6 +506,8 @@ class KwtSMS_Plugin {
 					'codePlaceholder'  => __( '6-digit code', 'kwtsms' ),
 					'modalTitle'       => __( 'Phone Verification Required', 'kwtsms' ),
 					'verifiedMsg'      => __( 'Your phone has been verified. Submitting form...', 'kwtsms' ),
+					'networkError'     => __( 'Network error. Please try again.', 'kwtsms' ),
+					'codeMissing'      => __( 'Please enter the verification code.', 'kwtsms' ),
 				),
 			)
 		);
@@ -527,7 +530,7 @@ class KwtSMS_Plugin {
 		}
 
 		$username = sanitize_text_field( wp_unslash( $_POST['username'] ?? '' ) );
-		$password = sanitize_text_field( wp_unslash( $_POST['password'] ?? '' ) );
+		$password = (string) wp_unslash( $_POST['password'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a password must stay as typed.
 
 		if ( empty( $username ) || empty( $password ) ) {
 			wp_send_json_error( array( 'message' => __( 'Username and password are required.', 'kwtsms' ) ) );
@@ -535,7 +538,9 @@ class KwtSMS_Plugin {
 		}
 
 		// Use a temporary API instance with the submitted (not yet saved) credentials.
-		$api        = new KwtSMS_API( $username, $password, false );
+		$api = new KwtSMS_API( $username, $password, false );
+		// Login must check the typed password itself.
+		KwtSMS_API::clear_sender_cache( $username );
 		$sender_ids = $api->get_sender_ids();
 		$balance    = $api->get_balance();
 
@@ -683,8 +688,10 @@ class KwtSMS_Plugin {
 			return;
 		}
 
-		$test_mode  = ! empty( $gw['test_mode'] );
-		$api        = new KwtSMS_API( $username, $password, $test_mode );
+		$test_mode = ! empty( $gw['test_mode'] );
+		$api       = new KwtSMS_API( $username, $password, $test_mode );
+		// Reload asks the gateway, not the cache.
+		KwtSMS_API::clear_sender_cache( $username );
 		$sender_ids = $api->get_sender_ids();
 
 		if ( is_wp_error( $sender_ids ) ) {
@@ -766,7 +773,7 @@ class KwtSMS_Plugin {
 		// same response for every phone. A passwordless session for a phone
 		// with no account ('otp_id' set) answers resend like a real one: same limits, same cooldown,
 		// same success text, similar timing, a fresh code slot, and no SMS.
-		if ( 'login' === $context && ! empty( $partial['otp_id'] ) ) {
+		if ( ! empty( $partial['otp_id'] ) ) {
 			$otp_id      = sanitize_text_field( $partial['otp_id'] );
 			$decoy_phone = sanitize_text_field( $partial['phone'] ?? '' );
 			$cooldown    = $this->settings->get( 'general.resend_cooldown', 60 );
@@ -882,11 +889,21 @@ class KwtSMS_Plugin {
 		);
 
 		if ( is_wp_error( $result ) ) {
-			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+			$wait = 'wait' === KwtSMS_API::send_outcome( $result );
+			wp_send_json_error(
+				array(
+					'message'  => $wait ? __( 'The code was not sent yet. Please wait 15 seconds, then press Resend code.', 'kwtsms' ) : $result->get_error_message(),
+					'cooldown' => $wait ? 15 : $this->settings->get( 'general.resend_cooldown', 60 ),
+				)
+			);
 			return;
 		}
 
 		$this->otp->set_send_cooldown( $user_id, $otp_action );
+		if ( isset( $partial['notice'] ) ) {
+			unset( $partial['notice'] );
+			set_transient( $transient_key, $partial, 15 * MINUTE_IN_SECONDS );
+		}
 
 		// Sliding-window counters are recorded inside is_rate_limited(),
 		// is_ip_rate_limited(), and is_user_rate_limited(); no separate
@@ -1112,7 +1129,7 @@ class KwtSMS_Plugin {
 		if ( strlen( $normalized ) < 10 ) {
 			wp_send_json_error(
 				array(
-					'message' => __( 'Phone number is too short. Enter the country code followed by the full local number, e.g. 96512345678 (Kuwait: 965 + 8 digits, 11 digits total).', 'kwtsms' ),
+					'message' => __( 'Phone number is too short. Enter the country code followed by the full local number, e.g. 965XXXXXXXX (Kuwait: 965 + 8 digits, 11 digits total).', 'kwtsms' ),
 				)
 			);
 			return;

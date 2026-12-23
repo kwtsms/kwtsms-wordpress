@@ -3,7 +3,7 @@
  * Plugin Name:       kwtSMS: OTP & SMS Notifications
  * Plugin URI:        https://www.kwtsms.com/integrations.html
  * Description:       Replace passwords with SMS codes, send WooCommerce order updates automatically, and verify phone numbers on any contact form, all in one plugin. Supports 2FA, passwordless login, WooCommerce order update, and OTP-gated forms for CF7, WPForms, and Ninja Forms. Arabic support included.
- * Version:           3.6.5
+ * Version:           3.7.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            kwtsms
@@ -11,7 +11,7 @@
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * WC requires at least: 4.3
- * WC tested up to:   11.2
+ * WC tested up to:   11.4
  * Text Domain:       kwtsms
  * Domain Path:       /languages
  *
@@ -32,7 +32,8 @@ defined( 'ABSPATH' ) || exit;
 // 3.6.3 (login settings, fixes); the version change runs the upgrade step.
 // 3.6.4: bug-fix release; from 3.6.3 the upgrade step only stores the new version.
 // 3.6.5: bug fixes, dark mode for the public pop-up and checkout box.
-define( 'KWTSMS_OTP_VERSION', '3.6.5' );
+// 3.7.0: order SMS language, custom order statuses, login code and history changes; the upgrade step masks old codes.
+define( 'KWTSMS_OTP_VERSION', '3.7.0' );
 define( 'KWTSMS_OTP_FILE', __FILE__ );
 define( 'KWTSMS_OTP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'KWTSMS_OTP_URL', plugin_dir_url( __FILE__ ) );
@@ -157,6 +158,11 @@ add_action( 'plugins_loaded', 'kwtsms_otp_init' );
  * replaced with the new default; any text the store owner wrote is left untouched.
  */
 function kwtsms_otp_maybe_upgrade() {
+	// Has its own marker, so it runs once whatever the version number says.
+	if ( ! get_option( 'kwtsms_otp_history_masked' ) ) {
+		KwtSMS_API::mask_stored_codes();
+		update_option( 'kwtsms_otp_history_masked', 1 );
+	}
 	$installed = (string) get_option( 'kwtsms_otp_version', '0' );
 	if ( version_compare( $installed, KWTSMS_OTP_VERSION, '>=' ) ) {
 		return;

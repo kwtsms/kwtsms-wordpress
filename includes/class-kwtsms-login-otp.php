@@ -179,6 +179,8 @@ class KwtSMS_Login_OTP {
 			return new WP_Error( 'kwtsms_otp_required', '' );
 		}
 
+		$notice = '';
+
 		// Send SMS only if outside the send-cooldown (prevents double-send on double-click/race).
 		// Cooldown is set BEFORE sending so concurrent requests see the lock immediately.
 		if ( ! $this->plugin->otp->is_send_cooldown_active( $user->ID, 'login' ) ) {
@@ -198,18 +200,36 @@ class KwtSMS_Login_OTP {
 				$error_code = $result->get_error_code();
 				$this->plugin->api->write_debug_log( 'login_otp', 'SMS send failed for user ' . $user->ID . ': ' . $result->get_error_message() );
 
+				$outcome = KwtSMS_API::send_outcome( $result );
+
 				// Gateway not configured: OTP feature is not active yet. Skip silently.
-				if ( in_array( $error_code, array( 'kwtsms_no_credentials', 'kwtsms_missing_sender_id' ), true ) ) {
+				if ( 'setup' === $outcome ) {
 					return $user;
 				}
 
-				// Insufficient credits: OTP was active but can no longer send. Alert the admin.
-				// The admin-configured balance_failure_mode decides whether to block or allow.
-				if ( 'no_balance' === $error_code ) {
-					$this->notify_admin_no_balance();
-					$mode = $this->plugin->settings->get( 'general.balance_failure_mode', 'block' );
-					if ( 'allow' === $mode ) {
-						// Admin opted to keep users accessible: fail-open and let login continue.
+				// No clear answer: the SMS may still arrive, so go on to the code page.
+				if ( 'unknown' === $outcome ) {
+					$notice = $outcome;
+				} else {
+					// Nothing was sent: allow a new send at once.
+					$this->plugin->otp->clear_send_cooldown( $user->ID, 'login' );
+				}
+
+				if ( 'wait' === $outcome ) {
+					$notice = $outcome;
+				} elseif ( 'refused' === $outcome ) {
+					// Country blocked or SMS disabled: show the code page with no session.
+					// Clear any stale partial-auth cookie so an old session cannot be reused.
+					if ( in_array( $error_code, array( 'country_not_allowed', 'kwtsms_sms_disabled' ), true ) ) {
+						$this->clear_partial_auth_cookie();
+						return new WP_Error( 'kwtsms_otp_required', '' );
+					}
+
+					if ( in_array( $error_code, array( 'no_balance', 'kwtsms_api_error_err010', 'kwtsms_api_error_err011' ), true ) ) {
+						$this->notify_admin_no_balance();
+					}
+					// The site setting decides between blocking and password only.
+					if ( 'allow' === $this->plugin->settings->get( 'general.balance_failure_mode', 'block' ) ) {
 						return $user;
 					}
 					return new WP_Error(
@@ -217,17 +237,6 @@ class KwtSMS_Login_OTP {
 						__( 'Your verification code could not be sent. Please contact the site administrator.', 'kwtsms' )
 					);
 				}
-
-				// Country blocked or SMS disabled: user's phone is in a disallowed country.
-				// Do NOT fail-open: show OTP page but with no valid transient (anti-enumeration).
-				// Clear any stale partial-auth cookie so an old session cannot be reused.
-				if ( in_array( $error_code, array( 'country_not_allowed', 'kwtsms_sms_disabled' ), true ) ) {
-					$this->clear_partial_auth_cookie();
-					return new WP_Error( 'kwtsms_otp_required', '' );
-				}
-
-				// Temporary failure (network, API down): fail-open to avoid lockout.
-				return $user;
 			}
 		}
 
@@ -236,17 +245,17 @@ class KwtSMS_Login_OTP {
 		// increment calls needed.
 
 		// Create partial auth session.
-		$token = wp_generate_password( 40, false );
-		set_transient(
-			'kwtsms_partial_auth_' . $token,
-			array(
-				'user_id'    => $user->ID,
-				'action'     => 'login',
-				'phone'      => $phone,
-				'rememberme' => false,
-			),
-			15 * MINUTE_IN_SECONDS
+		$token   = wp_generate_password( 40, false );
+		$session = array(
+			'user_id'    => $user->ID,
+			'action'     => 'login',
+			'phone'      => $phone,
+			'rememberme' => false,
 		);
+		if ( $notice ) {
+			$session['notice'] = $notice;
+		}
+		set_transient( 'kwtsms_partial_auth_' . $token, $session, 15 * MINUTE_IN_SECONDS );
 
 		// Store token in httponly cookie.
 		$this->set_partial_auth_cookie( $token );
@@ -268,13 +277,10 @@ class KwtSMS_Login_OTP {
 			return;
 		}
 
-		// Verify the WordPress login form nonce before reading POST data.
-		if ( ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['_wpnonce'] ?? '' ) ), 'log-in' ) ) {
-			$redirect_to = '';
-		} else {
-			$redirect_to = esc_url_raw( wp_unslash( $_POST['redirect_to'] ?? '' ) );
-		}
-		$otp_url = add_query_arg(
+		// Core's login form has no nonce; the target is validated before any redirect.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$redirect_to = esc_url_raw( wp_unslash( $_POST['redirect_to'] ?? '' ) );
+		$otp_url     = add_query_arg(
 			array(
 				'action'      => 'kwtsms_otp',
 				'redirect_to' => rawurlencode( $redirect_to ),
@@ -662,6 +668,10 @@ class KwtSMS_Login_OTP {
 				if ( 'no_balance' === $error_code ) {
 					$this->notify_admin_no_balance();
 				}
+				if ( 'unknown' !== KwtSMS_API::send_outcome( $result ) ) {
+					// Nothing was sent: let Resend try again at once.
+					$this->plugin->otp->clear_send_cooldown( $user_id, 'passwordless' );
+				}
 			}
 		} else {
 			// No new SMS inside the cooldown: wait like a send so the timing matches.
@@ -754,10 +764,24 @@ class KwtSMS_Login_OTP {
 			wp_enqueue_style( 'kwtsms-login-rtl', KWTSMS_OTP_URL . 'assets/css/login-rtl.css', array( 'kwtsms-login' ), KWTSMS_OTP_VERSION );
 		}
 		wp_enqueue_script( 'kwtsms-login-js', KWTSMS_OTP_URL . 'assets/js/login.js', array(), KWTSMS_OTP_VERSION, true );
-		$token           = $token ? $token : $this->get_partial_auth_token();
-		$otp_length      = (int) $this->plugin->settings->get( 'general.otp_length', 6 );
-		$cooldown        = (int) $this->plugin->settings->get( 'general.resend_cooldown', 120 );
-		$redirect_to     = wp_get_referer() ? esc_url_raw( wp_get_referer() ) : admin_url();
+		$token          = $token ? $token : $this->get_partial_auth_token();
+		$session        = $token ? get_transient( 'kwtsms_partial_auth_' . $token ) : false;
+		$send_notice    = $session['notice'] ?? '';
+		$first_cooldown = 0;
+		if ( 'wait' === $send_notice ) {
+			// Open the resend button as soon as the gateway accepts a new send.
+			$first_cooldown = 15;
+			$error_message  = $error_message ? $error_message : __( 'The code was not sent yet. Please wait 15 seconds, then press Resend code.', 'kwtsms' );
+		} elseif ( 'unknown' === $send_notice ) {
+			$error_message = $error_message ? $error_message : __( 'We could not confirm that the code was sent. If it arrives, enter it. If not, press Resend code.', 'kwtsms' );
+		}
+		// Reset and SMS login give every phone the same text, which claims no send.
+		$anonymous  = 'passwordless' === ( $session['action'] ?? '' );
+		$otp_length = (int) $this->plugin->settings->get( 'general.otp_length', 6 );
+		$cooldown   = (int) $this->plugin->settings->get( 'general.resend_cooldown', 120 );
+		// The target asked for at login, carried in the URL and then in the form.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$redirect_to     = wp_validate_redirect( esc_url_raw( wp_unslash( $_REQUEST['redirect_to'] ?? '' ) ), admin_url() );
 		$nonce_resend    = wp_create_nonce( 'kwtsms_otp_nonce' );
 		$login_url       = wp_login_url();
 		$plugin_settings = $this->plugin->settings;

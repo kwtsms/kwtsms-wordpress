@@ -329,8 +329,8 @@ $kwtsms__api_codes = array( 'OK', 'ERROR', 'ERR', 'FAIL', 'FAILED', 'NULL', 'NON
 				<td>
 					<input type="tel" id="kwtsms_test_phone"
 						value=""
-						class="regular-text" placeholder="<?php esc_attr_e( 'e.g. 96512345678', 'kwtsms' ); ?>" />
-					<p class="description"><?php esc_html_e( 'Enter the full number with country code. e.g. Kuwait: 965 + 8 digits = 96512345678 (11 digits total).', 'kwtsms' ); ?></p>
+						class="regular-text" placeholder="<?php esc_attr_e( 'e.g. 965XXXXXXXX', 'kwtsms' ); ?>" />
+					<p class="description"><?php esc_html_e( 'Enter the full number with country code. e.g. Kuwait: 965 + 8 digits = 965XXXXXXXX (11 digits total).', 'kwtsms' ); ?></p>
 					<?php if ( $kwtsms_test_mode ) : ?>
 					<p class="description" style="color:var(--kwtsms-danger,#dc3232);font-weight:700;">
 						<?php esc_html_e( '⚠ Test Mode is ON. The SMS will be queued but will NOT be delivered to your phone.', 'kwtsms' ); ?>

@@ -4,7 +4,7 @@ Tags: sms, otp, authentication, woocommerce, login
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.6.5
+Stable tag: 3.7.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -200,6 +200,18 @@ International sending is disabled by default on kwtSMS accounts. Log in to your 
 
 == Changelog ==
 
+= 3.7.0 =
+* New: order SMS is sent in the customer's language (WPML, Polylang, or the customer's profile language).
+* New: SMS for custom order statuses added by other plugins, off by default, with English and Arabic templates.
+* New: compatible with WooCommerce up to 11.4.
+* New: clear messages for error codes ERR034 (banned proxy or VPN), ERR035 (daily international SMS limit), ERR036 (emoji not supported) and ERR037 (HTTPS required).
+* Change: when login codes are required and the code SMS cannot be sent, the user is not logged in. The setting on the General page can allow it.
+* Change: SMS History no longer shows one-time codes. Codes in old entries are masked once at the update; this cannot be undone.
+* Change: at checkout, "Create an account" works together with the registration code.
+* Change: Arabic texts use the same words as the kwtSMS account.
+* Change: names in SMS are sent without links and are cut to 30 characters.
+* Bug fixes.
+
 = 3.6.5 =
 * New: the public phone-verification pop-up and checkout box follow the visitor's dark mode.
 * Change: Arabic wording matches the kwtSMS portal.
@@ -294,6 +306,9 @@ International sending is disabled by default on kwtSMS accounts. Log in to your 
 * Initial public release.
 
 == Upgrade Notice ==
+
+= 3.7.0 =
+Bug fixes, update recommended. One-time codes in old SMS History entries are masked once and cannot be read again.
 
 = 3.6.5 =
 Bug fixes. Update recommended.

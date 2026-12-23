@@ -119,6 +119,25 @@ class KwtSMS_API {
 	}
 
 	/**
+	 * Transient name of the cached Sender ID list.
+	 *
+	 * @param string $username API username.
+	 * @return string
+	 */
+	private static function sender_cache_key( $username ) {
+		return 'kwtsms_senderids_' . md5( $username );
+	}
+
+	/**
+	 * Forget the cached Sender ID list, so the next call asks the gateway with the current password.
+	 *
+	 * @param string $username API username.
+	 */
+	public static function clear_sender_cache( $username ) {
+		delete_transient( self::sender_cache_key( $username ) );
+	}
+
+	/**
 	 * Retrieve available sender IDs for this account.
 	 *
 	 * Results are cached for 5 minutes to avoid redundant API calls.
@@ -126,7 +145,7 @@ class KwtSMS_API {
 	 * @return string[]|WP_Error Array of sender ID strings on success.
 	 */
 	public function get_sender_ids() {
-		$cache_key = 'kwtsms_senderids_' . md5( $this->username );
+		$cache_key = self::sender_cache_key( $this->username );
 		$cached    = get_transient( $cache_key );
 
 		if ( false !== $cached ) {
@@ -167,7 +186,7 @@ class KwtSMS_API {
 	 * @param string          $message   Message text (English or Arabic).
 	 * @param string          $type      Context type for logging: 'login'|'reset'|'passwordless'|'welcome'|'test'|'notification'|'alert'.
 	 *
-	 * @return array{msg_id: string, balance_after: float|null}|array{sent: int, failed: int, total: int, batches: array, balance_after: float|null, errors: array}|WP_Error
+	 * @return array{msg_id: string, balance_after: float|null}|array{sent: int, failed: int, unconfirmed?: int, total: int, batches: array, balance_after: float|null, errors: array}|WP_Error
 	 */
 	/**
 	 * Maximum SMS pages allowed per message (kwtsms API limit).
@@ -536,6 +555,7 @@ class KwtSMS_API {
 		$chunks        = array_chunk( $unique_phones, 200 );
 		$total_sent    = 0;
 		$total_failed  = $invalid;
+		$total_unknown = 0;
 		$batch_results = array();
 		$batch_errors  = array();
 		$balance_after = null;
@@ -567,16 +587,23 @@ class KwtSMS_API {
 				$_api_code = $_api_data['api_code'] ?? '';
 				$_api_desc = $_api_data['description'] ?? '';
 
+				// It may have gone out: recording it as failed would invite a second send.
+				$status = 'kwtsms_unconfirmed' === $response->get_error_code() ? 'unconfirmed' : 'failed';
+
 				foreach ( $chunk as $p ) {
-					self::append_send_log( $p, 'failed', $type, $sender_id );
+					self::append_send_log( $p, $status, $type, $sender_id );
 					self::append_sms_history(
 						$p,
 						$message,
-						'failed',
+						$status,
 						$type,
 						'',
 						$sender_id,
-						array(
+						'unconfirmed' === $status ? array(
+							'ok'      => false,
+							'code'    => '',
+							'message' => $response->get_error_message(),
+						) : array(
 							'ok'      => false,
 							'code'    => $_api_code ? $_api_code : $response->get_error_code(),
 							'message' => $_api_desc ? $_api_desc : ( $_api_code ? $_api_code : $response->get_error_code() ),
@@ -585,7 +612,11 @@ class KwtSMS_API {
 					);
 				}
 
-				$total_failed  += count( $chunk );
+				if ( 'unconfirmed' === $status ) {
+					$total_unknown += count( $chunk );
+				} else {
+					$total_failed += count( $chunk );
+				}
 				$batch_errors[] = $response;
 
 				$batch_results[] = array(
@@ -651,7 +682,8 @@ class KwtSMS_API {
 		return array(
 			'sent'          => $total_sent,
 			'failed'        => $total_failed,
-			'total'         => $total_sent + $total_failed,
+			'unconfirmed'   => $total_unknown,
+			'total'         => $total_sent + $total_failed + $total_unknown,
 			'batches'       => $batch_results,
 			'balance_after' => $balance_after,
 			'errors'        => $batch_errors,
@@ -835,10 +867,27 @@ class KwtSMS_API {
 	// =========================================================================
 
 	/**
+	 * Label and text colour for a logged send status.
+	 *
+	 * @param string $status 'sent', 'failed' or 'unconfirmed'.
+	 *
+	 * @return array{0: string, 1: string} Translated label, CSS colour.
+	 */
+	public static function status_display( $status ) {
+		if ( 'sent' === $status ) {
+			return array( __( 'Sent', 'kwtsms' ), 'var(--kwtsms-ok-2,#46b450)' );
+		}
+		if ( 'unconfirmed' === $status ) {
+			return array( __( 'Unconfirmed', 'kwtsms' ), 'var(--kwtsms-brand-dark,#c68000)' );
+		}
+		return array( __( 'Failed', 'kwtsms' ), 'var(--kwtsms-danger,#dc3232)' );
+	}
+
+	/**
 	 * Append an entry to the OTP send log (stored in wp_options, max 20 entries).
 	 *
 	 * @param string $phone  Normalised phone number.
-	 * @param string $status 'sent' or 'failed'.
+	 * @param string $status 'sent', 'failed' or 'unconfirmed'.
 	 * @param string $type      Context type: 'login'|'reset'|'passwordless'|'welcome'|'test'.
 	 * @param string $sender_id Sender ID used for this SMS.
 	 */
@@ -876,7 +925,7 @@ class KwtSMS_API {
 	 *
 	 * @param string $phone          Full normalised phone number (e.g. 965XXXXXXXX).
 	 * @param string $message        The exact message that was sent.
-	 * @param string $status         'sent' or 'failed'.
+	 * @param string $status         'sent', 'failed' or 'unconfirmed'.
 	 * @param string $type           Context: 'login'|'reset'|'passwordless'|'welcome'|'test'.
 	 * @param string $msg_id         Message ID returned by API, or empty on failure.
 	 * @param string $sender_id      Sender ID used.
@@ -894,23 +943,7 @@ class KwtSMS_API {
 			$log = array();
 		}
 
-		// Redact OTP codes from the log for security. For OTP-type sends, replace
-		// any sequence of 4-8 digits with **** so the plaintext code is not stored.
-		$otp_types   = array(
-			'login_otp',
-			'passwordless_otp',
-			'reset_otp',
-			'checkout_otp',
-			'cf7_gate',
-			'wpforms_gate',
-			'elementor_gate',
-			'ninjaforms_gate',
-			'gravityforms_gate',
-			'reg_otp',
-		);
-		$log_message = in_array( $type, $otp_types, true )
-			? preg_replace( '/\b\d{4,8}\b/', '****', $message )
-			: $message;
+		$log_message = self::mask_code( $message, $type );
 
 		array_unshift(
 			$log,
@@ -918,7 +951,7 @@ class KwtSMS_API {
 				'time'           => time(),
 				'phone'          => sanitize_text_field( $phone ),
 				'message'        => sanitize_textarea_field( $log_message ),
-				'status'         => in_array( $status, array( 'sent', 'failed' ), true ) ? $status : 'failed',
+				'status'         => in_array( $status, array( 'sent', 'failed', 'unconfirmed' ), true ) ? $status : 'failed',
 				'type'           => sanitize_key( $type ),
 				'msg_id'         => sanitize_text_field( $msg_id ),
 				'sender_id'      => sanitize_text_field( $sender_id ),
@@ -976,6 +1009,73 @@ class KwtSMS_API {
 		}
 
 		update_option( 'kwtsms_otp_attempt_log', $log, false );
+	}
+
+	// =========================================================================
+	// Names and titles placed into SMS placeholders
+	// =========================================================================
+
+	/**
+	 * Clean a person or company name before it fills a placeholder.
+	 *
+	 * Visitors type their own name, so a link in it must not be sent under the site's Sender ID.
+	 *
+	 * @param mixed $name Raw name.
+	 *
+	 * @return string Name without link characters, 30 characters at most.
+	 */
+	public static function clean_name( $name ) {
+		return self::clean_value( preg_replace( '/[<>\/\\\\:.;#\x00-\x1f\x7f]+/u', ' ', self::undisguise( (string) $name ) ), 30 );
+	}
+
+	/**
+	 * Clean a product or post title before it fills a placeholder.
+	 *
+	 * @param mixed $title Raw title.
+	 *
+	 * @return string Title without links, 60 characters at most. Decimals such as "1.5" stay.
+	 */
+	public static function clean_title( $title ) {
+		$title = preg_replace(
+			array( '/[<>\\\\\x00-\x1f\x7f]+/u', '#://|/#u', '/(?<=[\p{L}\p{M}])\.(?=[\p{L}\p{N}])|(?<=\p{N})\.(?=\p{L})/u' ),
+			' ',
+			self::undisguise( (string) $title )
+		);
+		return self::clean_value( $title, 60 );
+	}
+
+	/**
+	 * Undo what the gateway would undo later: entities and invisible characters.
+	 *
+	 * @param string $value Name or title from the shop.
+	 * @return string
+	 */
+	private static function undisguise( $value ) {
+		$value = preg_match( '/^.{0,500}/us', $value, $match ) ? $match[0] : '';
+		do {
+			$before = $value;
+			// The message cleaner and the template run after this: what they remove must be gone before the check.
+			$value = self::clean_message( preg_replace( '/[<>{}]+/', ' ', $value ) );
+			$value = (string) preg_replace( '/[\p{Cf}\p{So}\x{80}-\x{9F}\x{FE00}-\x{FE0F}\x{20E3}\x{2600}-\x{27BF}\x{1F000}-\x{1FAFF}]+/u', '', $value );
+			$value = html_entity_decode( $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		} while ( $value !== $before );
+		$value = (string) preg_replace( '/[\x{3002}\x{FF0E}\x{FF61}\x{2024}]/u', '.', $value );
+
+		return (string) preg_replace( '/&(?=#|amp;|$)/i', ' ', $value );
+	}
+
+	/**
+	 * Collapse spaces and cut by characters, never by bytes.
+	 *
+	 * @param string|null $value Value, null when the input was not valid UTF-8.
+	 * @param int         $max   Maximum number of characters.
+	 *
+	 * @return string
+	 */
+	private static function clean_value( $value, $max ) {
+		$value = trim( (string) preg_replace( '/[\s\p{Z}]+/u', ' ', (string) $value ) );
+		preg_match( '/^.{0,' . (int) $max . '}/u', $value, $match );
+		return trim( $match[0] ?? '' );
 	}
 
 	// =========================================================================
@@ -1748,7 +1848,15 @@ class KwtSMS_API {
 	 * @return string Possibly-modified phone string, ready for normalize_phone().
 	 */
 	public static function prepend_country_code_if_local( string $phone, string $dial_code ): string {
-		$stripped = preg_replace( '/\D/', '', ltrim( trim( $phone ), '+' ) );
+		// Convert Arabic and Persian digits first: the non-digit strip would drop them.
+		$digits = array( '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' );
+		$latin  = str_replace( array( '٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩' ), $digits, $phone );
+		$latin  = str_replace( array( '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹' ), $digits, $latin );
+		// A number written with + or 00 already has its country code.
+		if ( preg_match( '/^[^0-9]*(\+|00)/', $latin ) ) {
+			return $phone;
+		}
+		$stripped = preg_replace( '/\D/', '', $latin );
 		$stripped = preg_replace( '/^00/', '', $stripped ); // Strip 00 international prefix.
 		$stripped = preg_replace( '/^0/', '', $stripped );  // Strip single trunk digit (e.g. 0559... → 559...).
 		if ( strlen( $stripped ) >= 5 && strlen( $stripped ) <= 9 ) {
@@ -1829,6 +1937,11 @@ class KwtSMS_API {
 			'ERR031' => __( 'Message was rejected due to policy violations. Please contact the site administrator.', 'kwtsms' ),
 			'ERR032' => __( 'Message was rejected as spam. Please contact the site administrator.', 'kwtsms' ),
 			'ERR033' => __( 'No SMS coverage configured. Please contact the site administrator.', 'kwtsms' ),
+			'ERR034' => __( 'The server connects through a blocked proxy or VPN. Please contact the site administrator.', 'kwtsms' ),
+			'ERR035' => __( 'Daily international SMS limit reached. Please try again later.', 'kwtsms' ),
+			'ERR036' => __( 'Emoji are not supported in SMS messages. Please contact the site administrator.', 'kwtsms' ),
+			// The API refuses plain http.
+			'ERR037' => __( 'HTTPS required. Use https://www.kwtsms.com/API/ (HTTPS). Plain http is refused from 2027-01-01.', 'kwtsms' ),
 		);
 
 		return isset( $messages[ $code ] )
@@ -1902,20 +2015,29 @@ class KwtSMS_API {
 		$response = wp_remote_post(
 			$url,
 			array(
-				'timeout'    => self::TIMEOUT,
+				'timeout'     => self::TIMEOUT,
 				// user-agent identifies the plugin and its version to kwtSMS (keys realigned for WPCS).
-				'headers'    => array(
+				'headers'     => array(
 					'Content-Type' => 'application/json',
 					'Accept'       => 'application/json',
 				),
-				'user-agent' => $this->get_user_agent(),
-				'body'       => wp_json_encode( $body ),
+				'user-agent'  => $this->get_user_agent(),
+				'body'        => wp_json_encode( $body ),
 				// Enforce SSL verification.
-				'sslverify'  => true,
+				'sslverify'   => true,
+				// A followed 307/308 would post the login and the message again.
+				'redirection' => 0,
 			)
 		);
 
+		$is_send = 'send/' === $endpoint;
+
 		if ( is_wp_error( $response ) ) {
+			// For a send, only a failure before the connection proves nothing was sent.
+			if ( $is_send && ! preg_match( '/cURL error (5|6|7|35|60):/', $response->get_error_message() ) ) {
+				$this->write_debug_log( "request({$endpoint})", 'HTTP error: ' . $response->get_error_message() );
+				return self::unconfirmed_error();
+			}
 			$err = new WP_Error(
 				'kwtsms_http_error',
 				__( 'Could not connect to the SMS gateway. Please check your internet connection.', 'kwtsms' )
@@ -1931,7 +2053,17 @@ class KwtSMS_API {
 
 		$data = json_decode( $raw_body, true );
 
-		if ( null === $data ) {
+		if ( $is_send ) {
+			$result  = is_array( $data ) ? ( $data['result'] ?? '' ) : '';
+			$refused = 'ERROR' === $result && is_string( $data['code'] ?? null ) && preg_match( '/^ERR\d{3}$/', $data['code'] );
+			$sent    = 'OK' === $result && $http_code >= 200 && $http_code < 300;
+			if ( ! $refused && ! $sent ) {
+				$this->write_debug_log( "request({$endpoint})", "UNCONFIRMED: HTTP {$http_code}" );
+				return self::unconfirmed_error();
+			}
+		}
+
+		if ( ! is_array( $data ) ) {
 			$err = new WP_Error(
 				'kwtsms_invalid_response',
 				/* translators: %d: HTTP status code */ sprintf( __( 'Unexpected response from SMS gateway (HTTP %d). This may indicate a server-side issue at kwtsms.com.', 'kwtsms' ), (int) $http_code )
@@ -1960,6 +2092,95 @@ class KwtSMS_API {
 
 		$this->write_debug_log( "request({$endpoint})", 'SUCCESS result=' . wp_json_encode( $data ) );
 		return $data;
+	}
+
+	/**
+	 * Hide the code in a stored message, for every send type that carries one.
+	 *
+	 * @param string $message Message text.
+	 * @param string $type    Send type.
+	 * @return string
+	 */
+	public static function mask_code( $message, $type ) {
+		$otp_types = array(
+			'login',
+			'passwordless',
+			'reset',
+			'checkout',
+			'registration',
+			'form_otp',
+			'login_otp',
+			'passwordless_otp',
+			'reset_otp',
+			'checkout_otp',
+			'cf7_gate',
+			'wpforms_gate',
+			'elementor_gate',
+			'ninjaforms_gate',
+			'gravityforms_gate',
+			'reg_otp',
+		);
+		return in_array( $type, $otp_types, true )
+			? ( preg_replace( '/(?<!\p{Nd})\p{Nd}{4,8}(?!\p{Nd})/u', '****', (string) $message ) ?? '****' )
+			: $message;
+	}
+
+	/**
+	 * Hide codes that older versions left in the SMS history. Safe to run again.
+	 */
+	public static function mask_stored_codes() {
+		$log = get_option( 'kwtsms_otp_sms_history', array() );
+		if ( ! is_array( $log ) ) {
+			return;
+		}
+		foreach ( $log as $i => $row ) {
+			if ( isset( $row['message'], $row['type'] ) ) {
+				$log[ $i ]['message'] = self::mask_code( $row['message'], $row['type'] );
+			}
+		}
+		update_option( 'kwtsms_otp_sms_history', $log, false );
+	}
+
+	/**
+	 * What a failed send means for a one-time code.
+	 *
+	 * @param WP_Error $error Error returned by send().
+	 * @return string 'setup' (gateway not configured), 'unknown' (no clear answer, the SMS may arrive),
+	 *                'wait' (same number again within 15 seconds) or 'refused'.
+	 */
+	public static function send_outcome( WP_Error $error ) {
+		$outcomes = array(
+			'kwtsms_no_credentials'    => 'setup',
+			'kwtsms_missing_sender_id' => 'setup',
+			'kwtsms_unconfirmed'       => 'unknown',
+			'kwtsms_http_error'        => 'unknown',
+			'kwtsms_api_error_err028'  => 'wait',
+			'no_balance'               => 'refused',
+			'country_not_allowed'      => 'refused',
+			'kwtsms_sms_disabled'      => 'refused',
+			'kwtsms_missing_message'   => 'refused',
+			'kwtsms_message_too_long'  => 'refused',
+			'kwtsms_missing_phone'     => 'refused',
+			'kwtsms_no_valid_phones'   => 'refused',
+		);
+		$code     = (string) $error->get_error_code();
+		if ( isset( $outcomes[ $code ] ) ) {
+			return $outcomes[ $code ];
+		}
+		// Only a clear refusal counts as one: any other error may still have sent the SMS.
+		return preg_match( '/^kwtsms_api_error_err\d{3}$/', $code ) ? 'refused' : 'unknown';
+	}
+
+	/**
+	 * Error for a send whose outcome is unknown: it may or may not have reached kwtSMS.
+	 *
+	 * @return WP_Error
+	 */
+	private static function unconfirmed_error() {
+		return new WP_Error(
+			'kwtsms_unconfirmed',
+			__( 'The send could not be confirmed. Check the SMS History or your kwtSMS account before sending again.', 'kwtsms' )
+		);
 	}
 
 	// =========================================================================

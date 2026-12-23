@@ -50,12 +50,11 @@ $kwtsms_page_title            = $kwtsms_is_reset
 	: __( 'Enter Your Verification Code', 'kwtsms' );
 
 $kwtsms_masked_phone = '';
-if ( ! empty( $token ) ) {
-	// Use the correct transient prefix depending on context (login vs. reset).
-	$kwtsms_transient_key = $kwtsms_is_reset
-		? KwtSMS_Reset_OTP::RESET_TRANSIENT_PREFIX . $token
-		: 'kwtsms_partial_auth_' . $token;
-	$kwtsms_partial       = get_transient( $kwtsms_transient_key );
+// Not on password reset: the number would show whether the account exists.
+// Not when the send failed or was not confirmed, and not where the text must be neutral.
+$kwtsms_neutral = $kwtsms_is_reset || ! empty( $anonymous );
+if ( ! empty( $token ) && ! $kwtsms_neutral && empty( $send_notice ) ) {
+	$kwtsms_partial = get_transient( 'kwtsms_partial_auth_' . $token );
 	if ( $kwtsms_partial && ! empty( $kwtsms_partial['phone'] ) ) {
 		$kwtsms_p            = $kwtsms_partial['phone'];
 		$kwtsms_len          = strlen( $kwtsms_p );
@@ -96,12 +95,12 @@ if ( ! empty( $token ) ) {
 			);
 			?>
 		</p>
-		<?php else : ?>
+		<?php elseif ( empty( $send_notice ) ) : ?>
 		<p class="kwtsms-otp-desc">
 			<?php
 			printf(
 				/* translators: %d: number of digits */
-				esc_html__( 'Enter the %d-digit code sent to your phone.', 'kwtsms' ),
+				esc_html__( 'Enter the %d-digit code from the SMS. If no SMS arrives, wait at least 15 seconds, then press Resend code.', 'kwtsms' ),
 				(int) $otp_length
 			);
 			?>
@@ -176,16 +175,21 @@ if ( ! empty( $token ) ) {
 				class="kwtsms-resend-btn"
 				data-nonce="<?php echo esc_attr( $nonce_resend ); ?>"
 				data-cooldown="<?php echo (int) $cooldown; ?>"
+				data-first="<?php echo (int) ( empty( $first_cooldown ) ? $cooldown : $first_cooldown ); ?>"
 				data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>"
 				data-token="<?php echo esc_attr( $token ?? '' ); ?>"
 				data-context="<?php echo esc_attr( $kwtsms_is_reset ? 'reset' : 'login' ); ?>"
+				data-label="<?php esc_attr_e( 'Resend code', 'kwtsms' ); ?>"
+				data-sent="<?php esc_attr_e( 'A new code has been sent to your phone.', 'kwtsms' ); ?>"
+				data-failed="<?php esc_attr_e( 'Could not resend. Please try again.', 'kwtsms' ); ?>"
+				data-offline="<?php esc_attr_e( 'Network error. Please try again.', 'kwtsms' ); ?>"
 				disabled
 			>
 				<?php
 				printf(
 					/* translators: %d: seconds until resend is allowed */
 					esc_html__( 'Resend code (%d)', 'kwtsms' ),
-					(int) $cooldown
+					(int) ( empty( $first_cooldown ) ? $cooldown : $first_cooldown )
 				);
 				?>
 			</button>
