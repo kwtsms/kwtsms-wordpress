@@ -4245,6 +4245,10 @@ msgid "Dismiss"
 msgstr "إخفاء"
 
 #: includes/class-kwtsms-api.php
+msgid "Not sent: kwtSMS did not answer the call before."
+msgstr "لم تُرسل: لم يصل رد من kwtSMS على المحاولة السابقة."
+
+#: includes/class-kwtsms-api.php
 msgid "The send could not be confirmed. Check the SMS History or your kwtSMS account before sending again."
 msgstr "تعذّر تأكيد الإرسال. تحقق من سجل الرسائل أو حسابك في kwtSMS قبل الإرسال مرة أخرى."
 

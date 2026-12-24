@@ -36,6 +36,51 @@ class KwtSMS_API {
 	const TIMEOUT = 15;
 
 	/**
+	 * Timeout in seconds while a shopper waits for the page, for example in the checkout.
+	 *
+	 * @var int
+	 */
+	const SHOPPER_TIMEOUT = 5;
+
+	/**
+	 * Seconds without a new call for a shopper after kwtSMS did not answer.
+	 *
+	 * @var int
+	 */
+	const SILENT_SECONDS = 60;
+
+	/**
+	 * Message types that are sent while a shopper or visitor waits for something else.
+	 * Login codes are not here: the visitor waits for the SMS itself.
+	 *
+	 * @var string[]
+	 */
+	const SHOPPER_TYPES = array(
+		'woo_order',
+		'woo_admin',
+		'woo_instant_order',
+		'woo_vendor',
+		'woo_stock',
+		'back_in_stock',
+		'admin_alert',
+		'welcome',
+	);
+
+	/**
+	 * Time of the last call in this process that kwtSMS did not answer.
+	 *
+	 * @var int
+	 */
+	private static $silent_since = 0;
+
+	/**
+	 * Whether the current send() must not keep a shopper waiting.
+	 *
+	 * @var bool
+	 */
+	private $shopper_waits = false;
+
+	/**
 	 * Context metadata passed from send() to append_sms_history() calls.
 	 *
 	 * Set before each send() call, reset after. Allows callers to attach
@@ -238,6 +283,27 @@ class KwtSMS_API {
 	 * @return array|WP_Error Result array or WP_Error on failure.
 	 */
 	public function send( $phones, $sender_id, $message, $type = 'login', $context = array() ) {
+		$this->shopper_waits = in_array( $type, self::SHOPPER_TYPES, true )
+			&& ! wp_doing_cron() && ! ( defined( 'WP_CLI' ) && WP_CLI );
+		try {
+			return $this->send_now( $phones, $sender_id, $message, $type, $context );
+		} finally {
+			$this->shopper_waits = false;
+		}
+	}
+
+	/**
+	 * The send itself. Same parameters and result as send().
+	 *
+	 * @param string|string[] $phones    One phone number or an array of numbers.
+	 * @param string          $sender_id Sender ID approved in your kwtSMS account.
+	 * @param string          $message   Plain-text message to send.
+	 * @param string          $type      Message type for the send log.
+	 * @param array           $context   Metadata passed to append_sms_history.
+	 *
+	 * @return array|WP_Error Result array or WP_Error on failure.
+	 */
+	private function send_now( $phones, $sender_id, $message, $type, $context ) {
 		self::$send_context = $context;
 		$single_mode        = ! is_array( $phones );
 
@@ -599,7 +665,7 @@ class KwtSMS_API {
 						$type,
 						'',
 						$sender_id,
-						'unconfirmed' === $status ? array(
+						in_array( $response->get_error_code(), array( 'kwtsms_unconfirmed', 'kwtsms_not_tried' ), true ) ? array(
 							'ok'      => false,
 							'code'    => '',
 							'message' => $response->get_error_message(),
@@ -788,6 +854,11 @@ class KwtSMS_API {
 
 		// ── Step 1: Check timestamp, refresh if stale ────────────────────────
 		$is_stale = ( null === $updated_at ) || ( ( time() - (int) $updated_at ) > DAY_IN_SECONDS );
+
+		// A shopper waits for one call only: the send updates the saved balance too.
+		if ( $this->shopper_waits && ( ! isset( $gw['balance_available'] ) || (float) $gw['balance_available'] > 0 ) ) {
+			return true;
+		}
 
 		if ( $is_stale && false === get_transient( 'kwtsms_balance_refresh_tried' ) ) {
 			// After a refresh try, the next one waits 15 minutes, so a failing refresh does not call the balance API on every send.
@@ -1997,6 +2068,14 @@ class KwtSMS_API {
 			return $err;
 		}
 
+		if ( $this->shopper_waits && time() - self::$silent_since < self::SILENT_SECONDS ) {
+			$this->write_debug_log( "request({$endpoint})", 'SKIP: kwtSMS did not answer the call before' );
+			return new WP_Error(
+				'kwtsms_not_tried',
+				__( 'Not sent: kwtSMS did not answer the call before.', 'kwtsms' )
+			);
+		}
+
 		// Credentials go in the body, never in the URL.
 		$body = array_merge(
 			array(
@@ -2015,7 +2094,7 @@ class KwtSMS_API {
 		$response = wp_remote_post(
 			$url,
 			array(
-				'timeout'     => self::TIMEOUT,
+				'timeout'     => $this->shopper_waits ? self::SHOPPER_TIMEOUT : self::TIMEOUT,
 				// user-agent identifies the plugin and its version to kwtSMS (keys realigned for WPCS).
 				'headers'     => array(
 					'Content-Type' => 'application/json',
@@ -2031,6 +2110,8 @@ class KwtSMS_API {
 		);
 
 		$is_send = 'send/' === $endpoint;
+
+		self::$silent_since = is_wp_error( $response ) ? time() : 0;
 
 		if ( is_wp_error( $response ) ) {
 			// For a send, only a failure before the connection proves nothing was sent.
@@ -2158,6 +2239,7 @@ class KwtSMS_API {
 			'no_balance'               => 'refused',
 			'country_not_allowed'      => 'refused',
 			'kwtsms_sms_disabled'      => 'refused',
+			'kwtsms_not_tried'         => 'refused',
 			'kwtsms_missing_message'   => 'refused',
 			'kwtsms_message_too_long'  => 'refused',
 			'kwtsms_missing_phone'     => 'refused',

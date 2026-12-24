@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Change: the checkout waits at most 5 seconds for kwtSMS when the service does not answer.
 
 ## [3.7.0] - 2026-12-27
 - New: order SMS is sent in the customer's language (WPML, Polylang, or the customer's profile language).
