@@ -51,6 +51,7 @@ jobs:
 
       - name: Check every plugin file
         run: |
+          docker pull -q php:${{ matrix.php }}-cli
           docker run -v "$PWD:/p:ro" -w /p php:${{ matrix.php }}-cli sh -c 'find includes admin wp-kwtsms.php uninstall.php -name "*.php" -print0 | xargs -0 -n1 php -d error_reporting=-1 -d display_errors=1 -l' > out.txt 2>&1 || true
           if grep -v "^No syntax errors" out.txt | grep . ; then exit 1; fi
           grep -c "^No syntax errors" out.txt
