@@ -35,3 +35,22 @@ jobs:
 
       - name: PHPStan (static analysis)
         run: vendor/bin/phpstan analyse --configuration phpstan.neon --no-progress
+
+  syntax:
+    name: PHP ${{ matrix.php }} syntax, no notices
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.4', '8.5', '8.6']
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Check every plugin file
+        run: |
+          docker run -v "$PWD:/p:ro" -w /p php:${{ matrix.php }}-cli sh -c 'find includes admin wp-kwtsms.php uninstall.php -name "*.php" -print0 | xargs -0 -n1 php -d error_reporting=-1 -d display_errors=1 -l' > out.txt 2>&1 || true
+          if grep -v "^No syntax errors" out.txt | grep . ; then exit 1; fi
+          grep -c "^No syntax errors" out.txt
