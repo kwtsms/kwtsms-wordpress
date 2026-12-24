@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 - Change: the checkout waits at most 5 seconds for kwtSMS when the service does not answer.
+- Bug fixes.
 
 ## [3.7.0] - 2026-12-27
 - New: order SMS is sent in the customer's language (WPML, Polylang, or the customer's profile language).
