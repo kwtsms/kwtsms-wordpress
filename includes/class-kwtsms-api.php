@@ -355,7 +355,7 @@ class KwtSMS_API {
 			$err = new WP_Error(
 				'kwtsms_message_too_long',
 				/* translators: 1: number of pages, 2: max pages allowed */
-				sprintf( __( 'Message is too long (%1$d SMS pages). Maximum is %2$d pages. Shorten the message or split it into multiple sends.', 'kwtsms' ), $pages, self::MAX_SMS_PAGES )
+				sprintf( __( 'Message is too long (SMS parts: %1$d, maximum: %2$d). Shorten the message or split it into multiple sends.', 'kwtsms' ), $pages, self::MAX_SMS_PAGES )
 			);
 			$this->write_debug_log( 'send()', "ABORT: message too long ({$pages} pages, max " . self::MAX_SMS_PAGES . ')' );
 			return $err;

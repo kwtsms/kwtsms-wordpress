@@ -216,8 +216,8 @@ msgstr "حرف"
 #: admin/views/page-int-form.php:229 admin/views/page-int-woo.php:663
 #: admin/views/page-int-woo.php:679 admin/views/page-templates.php:148
 #: admin/views/page-templates.php:164
-msgid "SMS page(s)"
-msgstr "جزء (أجزاء)"
+msgid "SMS parts:"
+msgstr "أجزاء الرسالة:"
 
 #: admin/class-kwtsms-admin.php:954
 msgid ""
@@ -3326,7 +3326,7 @@ msgstr ""
 #: includes/class-kwtsms-api.php:339
 #, php-format
 msgid ""
-"Message is too long (%1$d SMS pages). Maximum is %2$d pages. Shorten the "
+"Message is too long (SMS parts: %1$d, maximum: %2$d). Shorten the "
 "message or split it into multiple sends."
 msgstr ""
 "الرسالة طويلة جداً (أجزاء الرسالة: %1$d، والحد الأقصى: %2$d). اختصر الرسالة أو "

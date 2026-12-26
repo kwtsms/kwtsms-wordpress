@@ -985,7 +985,7 @@ class KwtSMS_Admin {
 					'sending'            => __( 'Sending...', 'kwtsms' ),
 					'sent'               => __( 'Test SMS sent! Check your phone.', 'kwtsms' ),
 					'characters'         => __( 'characters', 'kwtsms' ),
-					'smsPages'           => __( 'SMS page(s)', 'kwtsms' ),
+					'smsPages'           => __( 'SMS parts:', 'kwtsms' ),
 					'usernameIsPhone'    => __( 'This looks like a phone number. Your API Username must be your kwtSMS account username, not a phone number. Sign up at kwtsms.com to obtain API credentials.', 'kwtsms' ),
 					'loadingCoverage'    => __( 'Loading coverage...', 'kwtsms' ),
 					'coverageError'      => __( 'Could not load coverage data.', 'kwtsms' ),

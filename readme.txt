@@ -190,7 +190,7 @@ International sending is disabled by default on kwtSMS accounts. Log in to your 
 == Screenshots ==
 
 1. Gateway settings: API credentials, live account balance, Sender ID dropdown, and Test Mode toggle.
-2. SMS Templates in Arabic (RTL): bilingual template editor with live character counter and SMS page indicator.
+2. SMS Templates in Arabic (RTL): bilingual template editor with live character counter and SMS parts counter.
 3. Two-Step Verification screen: OTP entry step shown after successful password login (2FA mode).
 4. Passwordless login: phone number entry with country code selector, no password required.
 5. Password reset via OTP: SMS verification step that replaces the default email reset link.

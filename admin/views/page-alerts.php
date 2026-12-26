@@ -174,7 +174,7 @@ $kwtsms_tpl_placeholders = array(
 						><?php echo esc_textarea( $kwtsms_tpl['en'] ? $kwtsms_tpl['en'] : $kwtsms_default_tpl['en'] ); ?></textarea>
 						<div class="kwtsms-char-counter" data-target="<?php echo esc_attr( $kwtsms_en_id ); ?>">
 							<span class="kwtsms-char-count">0</span> <?php esc_html_e( 'characters', 'kwtsms' ); ?>
-							&middot; <span class="kwtsms-page-count">1</span> <?php esc_html_e( 'SMS page(s)', 'kwtsms' ); ?>
+							&middot; <?php esc_html_e( 'SMS parts:', 'kwtsms' ); ?> <span class="kwtsms-page-count">1</span>
 						</div>
 					</div>
 				</div>
@@ -190,7 +190,7 @@ $kwtsms_tpl_placeholders = array(
 						><?php echo esc_textarea( $kwtsms_tpl['ar'] ? $kwtsms_tpl['ar'] : $kwtsms_default_tpl['ar'] ); ?></textarea>
 						<div class="kwtsms-char-counter" data-target="<?php echo esc_attr( $kwtsms_ar_id ); ?>">
 							<span class="kwtsms-char-count">0</span> <?php esc_html_e( 'characters', 'kwtsms' ); ?>
-							&middot; <span class="kwtsms-page-count">1</span> <?php esc_html_e( 'SMS page(s)', 'kwtsms' ); ?>
+							&middot; <?php esc_html_e( 'SMS parts:', 'kwtsms' ); ?> <span class="kwtsms-page-count">1</span>
 						</div>
 					</div>
 				</div>
