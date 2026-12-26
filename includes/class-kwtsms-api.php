@@ -1912,7 +1912,6 @@ class KwtSMS_API {
 			'ERR002' => __( 'Gateway configuration error. Please contact the site administrator.', 'kwtsms' ),
 			'ERR003' => __( 'Gateway authentication failed. Please contact the site administrator.', 'kwtsms' ),
 			'ERR004' => __( 'SMS gateway is not enabled on this account. Please contact the site administrator.', 'kwtsms' ),
-			'ERR005' => __( 'SMS gateway account is suspended. Please contact the site administrator.', 'kwtsms' ),
 			'ERR006' => __( 'Phone number is not valid for SMS delivery.', 'kwtsms' ),
 			'ERR007' => __( 'Too many recipients. Please try again.', 'kwtsms' ),
 			'ERR008' => __( 'The configured sender ID is not allowed. Please contact the site administrator.', 'kwtsms' ),
@@ -1937,7 +1936,6 @@ class KwtSMS_API {
 			'ERR031' => __( 'Message was rejected due to policy violations. Please contact the site administrator.', 'kwtsms' ),
 			'ERR032' => __( 'Message was rejected as spam. Please contact the site administrator.', 'kwtsms' ),
 			'ERR033' => __( 'No SMS coverage configured. Please contact the site administrator.', 'kwtsms' ),
-			'ERR034' => __( 'The server connects through a blocked proxy or VPN. Please contact the site administrator.', 'kwtsms' ),
 			'ERR035' => __( 'Daily international SMS limit reached. Please try again later.', 'kwtsms' ),
 			'ERR036' => __( 'Emoji are not supported in SMS messages. Please contact the site administrator.', 'kwtsms' ),
 			// The API refuses plain http.

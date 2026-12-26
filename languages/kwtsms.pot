@@ -2856,10 +2856,6 @@ msgstr ""
 msgid "SMS gateway is not enabled on this account. Please contact the site administrator."
 msgstr ""
 
-#: includes/class-kwtsms-api.php:1802
-msgid "SMS gateway account is suspended. Please contact the site administrator."
-msgstr ""
-
 #: includes/class-kwtsms-api.php:1803
 msgid "Phone number is not valid for SMS delivery."
 msgstr ""
@@ -2947,10 +2943,6 @@ msgstr ""
 
 #: includes/class-kwtsms-api.php:1826
 msgid "No SMS coverage configured. Please contact the site administrator."
-msgstr ""
-
-#: includes/class-kwtsms-api.php:1832
-msgid "The server connects through a blocked proxy or VPN. Please contact the site administrator."
 msgstr ""
 
 #: includes/class-kwtsms-api.php:1833

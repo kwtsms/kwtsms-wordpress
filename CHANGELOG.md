@@ -6,12 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Bug fixes.
 
 ## [3.7.0] - 2026-12-27
 - New: order SMS is sent in the customer's language (WPML, Polylang, or the customer's profile language).
 - New: SMS for custom order statuses added by other plugins, off by default, with English and Arabic templates.
 - New: compatible with WooCommerce up to 11.4.
-- New: clear messages for error codes ERR034 (banned proxy or VPN), ERR035 (daily international SMS limit), ERR036 (emoji not supported) and ERR037 (HTTPS required).
+- New: clear messages for error codes ERR035 (daily international SMS limit), ERR036 (emoji not supported) and ERR037 (HTTPS required).
 - Change: when login codes are required and the code SMS cannot be sent, the user is not logged in. The setting on the General page can allow it. If you are locked out, add define( 'KWTSMS_OTP_DISABLED', true ); to wp-config.php.
 - Change: SMS History no longer shows one-time codes. Codes in old entries are masked once at the update; this cannot be undone.
 - Change: at checkout, "Create an account" works together with the registration code.
