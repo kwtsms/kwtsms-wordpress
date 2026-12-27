@@ -189,6 +189,11 @@ class KwtSMS_API {
 	 * @return array{msg_id: string, balance_after: float|null}|array{sent: int, failed: int, unconfirmed?: int, total: int, batches: array, balance_after: float|null, errors: array}|WP_Error
 	 */
 	/**
+	 * Option that keeps the hash of a login refused by kwtSMS.
+	 */
+	const LOGIN_REFUSED_OPTION = 'kwtsms_login_refused';
+
+	/**
 	 * Maximum SMS pages allowed per message (kwtsms API limit).
 	 *
 	 * @var int
@@ -1952,6 +1957,25 @@ class KwtSMS_API {
 	// =========================================================================
 
 	/**
+	 * True when kwtSMS refused this username and password (ERR003) at the last answer.
+	 *
+	 * @return bool
+	 */
+	public function login_refused() {
+		$saved = get_option( self::LOGIN_REFUSED_OPTION, '' );
+		return is_string( $saved ) && '' !== $saved && hash_equals( $saved, $this->login_hash() );
+	}
+
+	/**
+	 * Keyed hash of the login, so a new login clears the notice and no password is stored.
+	 *
+	 * @return string
+	 */
+	private function login_hash() {
+		return wp_hash( $this->username . '|' . $this->password );
+	}
+
+	/**
 	 * The User-Agent token this plugin sends: "kwtsms-wordpress/<version>".
 	 *
 	 * The version is read from the plugin header (Version:), the one WordPress shows;
@@ -2074,6 +2098,9 @@ class KwtSMS_API {
 		if ( isset( $data['result'] ) && 'ERROR' === $data['result'] ) {
 			$error_code  = $data['code'] ?? 'UNKNOWN';
 			$description = $data['description'] ?? '';
+			if ( 'ERR003' === $error_code ) {
+				update_option( self::LOGIN_REFUSED_OPTION, $this->login_hash() );
+			}
 			$this->write_debug_log(
 				"request({$endpoint})",
 				"API ERROR: code={$error_code} description={$description}. This usually means wrong credentials, no Sender ID, or no credits."
@@ -2089,6 +2116,11 @@ class KwtSMS_API {
 		}
 
 		$this->write_debug_log( "request({$endpoint})", 'SUCCESS result=' . wp_json_encode( $data ) );
+		// A good answer means the login works again.
+		if ( 'OK' === ( $data['result'] ?? '' ) && $this->login_refused() ) {
+			delete_option( self::LOGIN_REFUSED_OPTION );
+		}
+
 		return $data;
 	}
 

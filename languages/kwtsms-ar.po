@@ -333,6 +333,14 @@ msgstr "بيانات API غير مهيأة."
 msgid "Configure now"
 msgstr "الإعداد الآن"
 
+#: admin/class-kwtsms-admin.php
+msgid "kwtSMS refused the saved API username or API password. No SMS is sent. Click Logout on the Gateway page, then log in again."
+msgstr "رفضت kwtSMS اسم المستخدم أو كلمة السر لبوابة الإرسال. لا تُرسل أي رسالة. اضغط \"تسجيل الخروج\" في صفحة البوابة، ثم سجّل الدخول مرة أخرى."
+
+#: admin/class-kwtsms-admin.php
+msgid "Open the Gateway page"
+msgstr "افتح صفحة البوابة"
+
 #: admin/class-kwtsms-admin.php:1049 admin/views/page-gateway.php:69
 msgid "Don't have a kwtSMS account?"
 msgstr "ليس لديك حساب في kwtSMS؟"

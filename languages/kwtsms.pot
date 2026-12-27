@@ -331,6 +331,14 @@ msgstr ""
 msgid "Configure now"
 msgstr ""
 
+#: admin/class-kwtsms-admin.php
+msgid "kwtSMS refused the saved API username or API password. No SMS is sent. Click Logout on the Gateway page, then log in again."
+msgstr ""
+
+#: admin/class-kwtsms-admin.php
+msgid "Open the Gateway page"
+msgstr ""
+
 #: admin/class-kwtsms-admin.php:1132
 #: admin/views/page-gateway.php:69
 msgid "Don't have a kwtSMS account?"
