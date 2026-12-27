@@ -102,7 +102,7 @@ class KwtSMS_Woo_Multivendor {
 			array(
 				'{site_name}'     => get_bloginfo( 'name' ),
 				'{order_id}'      => (string) $order->get_order_number(),
-				'{customer_name}' => trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() ),
+				'{customer_name}' => KwtSMS_API::clean_name( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() ),
 				'{total}'         => $total,
 			)
 		);
@@ -166,7 +166,7 @@ class KwtSMS_Woo_Multivendor {
 				array(
 					'{site_name}'    => get_bloginfo( 'name' ),
 					'{order_id}'     => (string) $order->get_order_number(),
-					'{product_name}' => $item->get_name(),
+					'{product_name}' => KwtSMS_API::clean_title( $item->get_name() ),
 					'{total}'        => $total,
 				)
 			);

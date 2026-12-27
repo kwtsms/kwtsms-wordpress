@@ -15,6 +15,8 @@
 // Colours use theme variables, with the earlier colour as the fallback; tokens come from assets/css/admin.css.
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/../class-kwtsms-order-language.php';
+
 /**
  * Class KwtSMS_Woo
  *
@@ -44,6 +46,15 @@ class KwtSMS_Woo {
 		'refunded'   => 'woo_refunded',
 		'failed'     => 'woo_failed',
 	);
+
+	/**
+	 * WooCommerce internal statuses that never get a custom-status SMS.
+	 *
+	 * The block checkout's unfinished order (checkout-draft, label "Draft") is not a status a shop sets.
+	 *
+	 * @var string[]
+	 */
+	private static $internal_statuses = array( 'checkout-draft' );
 
 	/**
 	 * Transient prefix for checkout OTP sessions.
@@ -190,7 +201,7 @@ class KwtSMS_Woo {
 				/* translators: 1: order id 2: customer name 3: status 4: total */
 				__( 'New order #%1$s, %2$s, %3$s, %4$s', 'kwtsms' ),
 				$order->get_id(),
-				$order->get_formatted_billing_full_name(),
+				KwtSMS_API::clean_name( $order->get_formatted_billing_full_name() ),
 				wc_get_order_status_name( $new_status ),
 				number_format( (float) $order->get_total(), absint( get_option( 'woocommerce_price_num_decimals', 2 ) ) ) . ' ' . get_woocommerce_currency()
 			);
@@ -220,7 +231,7 @@ class KwtSMS_Woo {
 		$order_id      = $order->get_order_number();
 		$total         = number_format( (float) $order->get_total(), absint( get_option( 'woocommerce_price_num_decimals', 2 ) ) ) . ' ' . get_woocommerce_currency();
 		$site_name     = get_bloginfo( 'name' );
-		$customer_name = trim(
+		$customer_name = KwtSMS_API::clean_name(
 			$order->get_billing_first_name() . ' ' . $order->get_billing_last_name()
 		);
 
@@ -229,9 +240,55 @@ class KwtSMS_Woo {
 			'{order_id}'      => $order_id,
 			'{total}'         => $total,
 			'{customer_name}' => $customer_name,
+			'{order_status}'  => wc_get_order_status_name( $status ),
 		);
 
-		return $this->render_order_template( $status, $vars );
+		return $this->render_order_template( $status, $vars, KwtSMS_Order_Language::resolve( $order ) );
+	}
+
+	/**
+	 * Order statuses registered with WooCommerce that have no built-in template.
+	 *
+	 * @return array<string,string> Status slug (no wc- prefix) => label.
+	 */
+	public static function get_custom_statuses() {
+		$out = array();
+		if ( ! function_exists( 'wc_get_order_statuses' ) ) {
+			return $out;
+		}
+		foreach ( (array) wc_get_order_statuses() as $key => $label ) {
+			$slug = sanitize_key( 0 === strpos( $key, 'wc-' ) ? substr( $key, 3 ) : $key );
+			if ( '' === $slug || isset( self::$status_template_map[ $slug ] ) || in_array( $slug, self::$internal_statuses, true ) ) {
+				continue;
+			}
+			$out[ $slug ] = (string) $label;
+		}
+		return $out;
+	}
+
+	/**
+	 * Look up the saved template for an order status.
+	 *
+	 * Core statuses use their fixed settings keys; any other status registered
+	 * with WooCommerce uses the custom status templates (disabled by default).
+	 *
+	 * @param string $status Order status slug without the wc- prefix.
+	 *
+	 * @return array Template with enabled, en and ar keys, or an empty array.
+	 */
+	public function get_status_template( $status ) {
+		$template_key = self::$status_template_map[ $status ] ?? '';
+		if ( '' !== $template_key ) {
+			$templates = $this->plugin->settings->get_all_integration_templates();
+			return $templates[ $template_key ] ?? array();
+		}
+
+		$slug   = sanitize_key( $status );
+		$custom = $this->plugin->settings->get( 'integrations.woo_custom_status_tpl', array() );
+		if ( '' === $slug || in_array( $slug, self::$internal_statuses, true ) || ! is_array( $custom ) || ! isset( $custom[ $slug ] ) || ! is_array( $custom[ $slug ] ) ) {
+			return array();
+		}
+		return $custom[ $slug ];
 	}
 
 	/**
@@ -239,33 +296,27 @@ class KwtSMS_Woo {
 	 *
 	 * Looks up the template key for the given status, loads the saved template
 	 * from the integrations settings group, checks the per-template `enabled`
-	 * flag, selects the correct language string (ar for RTL sites, en otherwise),
-	 * and performs placeholder substitution.
+	 * flag, selects the language string, and performs placeholder substitution.
 	 *
-	 * @param string $status WooCommerce order status slug.
-	 * @param array  $vars   Map of placeholder strings to replacement values.
+	 * @param string      $status WooCommerce order status slug.
+	 * @param array       $vars   Map of placeholder strings to replacement values.
+	 * @param string|null $lang   Template language (ar|en); null uses the site direction.
 	 *
 	 * @return string Rendered SMS message, or empty string if not applicable.
 	 */
-	private function render_order_template( $status, array $vars ) {
-		// Look up the settings key for this status.
-		$template_key = self::$status_template_map[ $status ] ?? '';
-		if ( '' === $template_key ) {
-			return '';
-		}
-
-		// Load the template array from settings (merges saved + defaults).
-		$templates = $this->plugin->settings->get_all_integration_templates();
-		$template  = $templates[ $template_key ] ?? array();
+	private function render_order_template( $status, array $vars, $lang = null ) {
+		$template = $this->get_status_template( $status );
 
 		// Respect per-template enabled flag.
 		if ( empty( $template['enabled'] ) ) {
 			return '';
 		}
 
-		// Select language: Arabic for RTL sites, English otherwise.
-		$lang    = ( function_exists( 'is_rtl' ) && is_rtl() ) ? 'ar' : 'en';
-		$message = $template[ $lang ] ?? $template['en'] ?? '';
+		if ( null === $lang ) {
+			$lang = ( function_exists( 'is_rtl' ) && is_rtl() ) ? 'ar' : 'en';
+		}
+		$other   = 'ar' === $lang ? 'en' : 'ar';
+		$message = ! empty( $template[ $lang ] ) ? $template[ $lang ] : ( $template[ $other ] ?? '' );
 
 		if ( '' === $message ) {
 			return '';
@@ -479,7 +530,7 @@ class KwtSMS_Woo {
 	public function process_checkout_otp() {
 		// If already verified for this session, skip.
 		$session_key = $this->get_checkout_session_key();
-		if ( $session_key && get_transient( self::CHECKOUT_OTP_PREFIX . $session_key ) ) {
+		if ( $this->is_phone_verified_in_session( $session_key, sanitize_text_field( wp_unslash( $_POST['billing_phone'] ?? '' ) ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- only compared; the nonce is checked below for every other path.
 			return;
 		}
 
@@ -553,18 +604,27 @@ class KwtSMS_Woo {
 			if ( ! $this->plugin->otp->is_send_cooldown_active( $checkout_id ) ) {
 				// checkout uses its own template; when an admin disables it, fall back to login_otp so
 				// the store keeps phone verification.
-				$tpl_id = $this->plugin->settings->get( 'templates.checkout_otp.enabled', 1 ) ? 'checkout_otp' : 'login_otp';
-				$msg    = $this->plugin->otp->build_message( $otp, $tpl_id );
-				$result = $this->plugin->api->send(
+				$tpl_id  = $this->plugin->settings->get( 'templates.checkout_otp.enabled', 1 ) ? 'checkout_otp' : 'login_otp';
+				$msg     = $this->plugin->otp->build_message( $otp, $tpl_id );
+				$result  = $this->plugin->api->send(
 					$normalized,
 					$this->plugin->settings->get( 'gateway.sender_id', '' ),
 					$msg,
 					'checkout'
 				);
-				if ( is_wp_error( $result ) ) {
+				$outcome = is_wp_error( $result ) ? KwtSMS_API::send_outcome( $result ) : '';
+				if ( 'wait' === $outcome ) {
+					return __( 'The code was not sent yet. Please wait 15 seconds, then place the order again.', 'kwtsms' );
+				}
+				if ( '' !== $outcome && 'unknown' !== $outcome ) {
 					return $result->get_error_message();
 				}
 				$this->plugin->otp->set_send_cooldown( $checkout_id );
+				if ( 'unknown' === $outcome ) {
+					// The SMS may still arrive: keep the code usable.
+					set_transient( $transient_key . '_pending', $normalized, 15 * MINUTE_IN_SECONDS );
+					return __( 'We could not confirm that the code was sent. If it arrives, enter it above and place the order again.', 'kwtsms' );
+				}
 			}
 
 			// Store the phone so we can verify the same number on the second submit.
@@ -586,7 +646,7 @@ class KwtSMS_Woo {
 
 		// Mark session as verified so subsequent page loads do not re-prompt.
 		if ( $session_key ) {
-			set_transient( self::CHECKOUT_OTP_PREFIX . $session_key, 1, HOUR_IN_SECONDS );
+			set_transient( self::CHECKOUT_OTP_PREFIX . $session_key, $normalized, HOUR_IN_SECONDS );
 		}
 		delete_transient( $transient_key . '_pending' );
 		return '';
@@ -665,7 +725,7 @@ class KwtSMS_Woo {
 		$order->delete_meta_data( '_wc_other/' . self::BLOCK_OTP_FIELD );
 
 		$session_key = $this->get_checkout_session_key();
-		if ( $session_key && get_transient( self::CHECKOUT_OTP_PREFIX . $session_key ) ) {
+		if ( $this->is_phone_verified_in_session( $session_key, (string) $order->get_billing_phone() ) ) {
 			$this->plugin->api->write_debug_log( 'woo_checkout', 'Checkout block OTP skipped: phone already verified in this session.' );
 			return;
 		}
@@ -703,6 +763,26 @@ class KwtSMS_Woo {
 		if ( $session_key ) {
 			delete_transient( self::CHECKOUT_OTP_PREFIX . $session_key );
 		}
+	}
+
+	/**
+	 * Whether this session accepted a code for this same phone. A changed phone needs its own code.
+	 *
+	 * @param string|null $session_key WooCommerce session customer id.
+	 * @param string      $raw_phone   Billing phone as entered by the shopper.
+	 * @return bool
+	 */
+	private function is_phone_verified_in_session( $session_key, $raw_phone ) {
+		$verified = $session_key ? get_transient( self::CHECKOUT_OTP_PREFIX . $session_key ) : false;
+		if ( ! $verified ) {
+			return false;
+		}
+		$phone = KwtSMS_API::normalize_phone( KwtSMS_API::prepend_country_code_if_local( $raw_phone, KwtSMS_API::get_default_dial_code() ) );
+		if ( ! is_wp_error( $phone ) && (string) $verified === (string) $phone ) {
+			return true;
+		}
+		delete_transient( self::CHECKOUT_OTP_PREFIX . $session_key );
+		return false;
 	}
 
 	/**

@@ -93,7 +93,7 @@ class KwtSMS_Admin_Alerts {
 		$this->send_to_all_admins(
 			'tpl_user_register',
 			array(
-				'{username}'  => $user->user_login,
+				'{username}'  => KwtSMS_API::clean_name( $user->user_login ),
 				'{email}'     => $user->user_email,
 				'{site_name}' => get_bloginfo( 'name' ),
 			)
@@ -110,7 +110,7 @@ class KwtSMS_Admin_Alerts {
 		$this->send_to_all_admins(
 			'tpl_wp_login',
 			array(
-				'{username}'  => $user_login,
+				'{username}'  => KwtSMS_API::clean_name( $user_login ),
 				'{site_name}' => get_bloginfo( 'name' ),
 			)
 		);
@@ -138,7 +138,7 @@ class KwtSMS_Admin_Alerts {
 		$this->send_to_all_admins(
 			'tpl_post_published',
 			array(
-				'{post_title}' => $post->post_title,
+				'{post_title}' => KwtSMS_API::clean_title( $post->post_title ),
 				'{site_name}'  => get_bloginfo( 'name' ),
 			)
 		);
@@ -167,8 +167,8 @@ class KwtSMS_Admin_Alerts {
 		$this->send_to_all_admins(
 			'tpl_comment_posted',
 			array(
-				'{author}'     => $comment->comment_author,
-				'{post_title}' => get_the_title( (int) $comment->comment_post_ID ),
+				'{author}'     => KwtSMS_API::clean_name( $comment->comment_author ),
+				'{post_title}' => KwtSMS_API::clean_title( get_the_title( (int) $comment->comment_post_ID ) ),
 				'{site_name}'  => get_bloginfo( 'name' ),
 			)
 		);
@@ -221,6 +221,10 @@ class KwtSMS_Admin_Alerts {
 
 		// Always use English for admin-facing messages.
 		$message = (string) ( $tpl['en'] ?? '' );
+		// An empty saved text means the default text.
+		if ( '' === $message ) {
+			$message = (string) ( KwtSMS_Settings::DEFAULTS['alerts'][ $tpl_key ]['en'] ?? '' );
+		}
 		if ( '' === $message ) {
 			$this->plugin->api->write_debug_log( 'admin_alert', 'Skipped alert (' . $tpl_key . '): template message is empty' );
 			return;

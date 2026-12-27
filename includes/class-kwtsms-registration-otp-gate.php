@@ -82,13 +82,21 @@ class KwtSMS_Registration_OTP_Gate {
 		$this->otp      = $otp;
 
 		add_filter( 'registration_errors', array( $this, 'prepend_reg_url_error' ), 1, 1 );
-		add_filter( 'registration_errors', array( $this, 'gate_registration' ), 10, 3 );
+		add_action( 'login_form_register', array( $this, 'watch_register_form' ) );
 		add_action( 'woocommerce_register_form', array( $this, 'output_woo_register_nonce' ) );
 		add_filter( 'woocommerce_registration_errors', array( $this, 'gate_woo_registration' ), 10, 3 );
 		add_action( 'login_init', array( $this, 'handle_reg_otp_page' ) );
 
 		// Register custom login action so wp-login.php preserves the global $action.
 		add_filter( 'login_form_kwtsms_reg_otp', '__return_true' );
+	}
+
+	/**
+	 * Gate core's registration form. It has no nonce, so this hook marks that form.
+	 */
+	public function watch_register_form() {
+		// Late, so checks added by other plugins (CAPTCHA and similar) have already run.
+		add_filter( 'registration_errors', array( $this, 'gate_registration' ), 999, 3 );
 	}
 
 	// =========================================================================
@@ -154,13 +162,9 @@ class KwtSMS_Registration_OTP_Gate {
 			return $errors;
 		}
 
-		// WordPress registration form nonce.
-		if ( ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['_wpnonce'] ?? '' ) ), 'register' ) ) {
-			return $errors;
-		}
-
 		$phone = trim(
-			sanitize_text_field( wp_unslash( $_POST['kwtsms_phone'] ?? '' ) )
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- core's registration form has no nonce.
+			sanitize_text_field( wp_unslash( $_POST['kwtsms_phone_reg'] ?? $_POST['kwtsms_phone'] ?? '' ) )
 		);
 
 		if ( '' === $phone ) {
@@ -178,10 +182,13 @@ class KwtSMS_Registration_OTP_Gate {
 			return $errors;
 		}
 
-		$raw_pass = isset( $_POST['pass1'] ) ? sanitize_text_field( wp_unslash( $_POST['pass1'] ) ) : '';
+		// Core's registration form has no nonce (see watch_register_form).
+		// phpcs:disable WordPress.Security.NonceVerification.Missing
+		$raw_pass = isset( $_POST['pass1'] ) ? (string) wp_unslash( $_POST['pass1'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a password must stay as typed.
 		if ( '' === $raw_pass && isset( $_POST['password'] ) ) {
-			$raw_pass = sanitize_text_field( wp_unslash( $_POST['password'] ) );
+			$raw_pass = (string) wp_unslash( $_POST['password'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a password must stay as typed.
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 		$password = $raw_pass;
 
 		$result = $this->send_registration_otp( $sanitized_user_login, $user_email, $password, $phone );
@@ -207,6 +214,19 @@ class KwtSMS_Registration_OTP_Gate {
 	}
 
 	/**
+	 * Whether the checkout code was accepted in this WooCommerce session.
+	 *
+	 * @return bool
+	 */
+	private function is_checkout_phone_verified() {
+		if ( ! class_exists( 'KwtSMS_Woo' ) || ! function_exists( 'WC' ) || ! WC()->session ) {
+			return false;
+		}
+		$customer_id = WC()->session->get_customer_id();
+		return $customer_id && get_transient( KwtSMS_Woo::CHECKOUT_OTP_PREFIX . $customer_id );
+	}
+
+	/**
 	 * Intercept WooCommerce My Account registration and require OTP when gate is active.
 	 *
 	 * Hooked to woocommerce_registration_errors at priority 10.
@@ -222,6 +242,19 @@ class KwtSMS_Registration_OTP_Gate {
 		$gate = $this->settings->get( 'general.registration_otp_gate', 'disabled' );
 
 		if ( 'disabled' === $gate ) {
+			return $errors;
+		}
+
+		// Accounts made by store staff (admin screens, REST API) are not visitor registrations.
+		if ( current_user_can( 'create_users' ) ) {
+			return $errors;
+		}
+
+		// "Create an account" at checkout has no registration form of ours: the checkout code verifies the phone there.
+		if ( did_action( 'woocommerce_checkout_process' ) || did_action( 'woocommerce_store_api_checkout_update_order_from_request' ) ) {
+			if ( 'required' === $gate && ! $this->is_checkout_phone_verified() ) {
+				$errors->add( 'kwtsms_checkout_account', __( 'To create an account, please register on the My Account page first, where your phone is verified by SMS, or place the order as a guest.', 'kwtsms' ) );
+			}
 			return $errors;
 		}
 
@@ -250,7 +283,12 @@ class KwtSMS_Registration_OTP_Gate {
 			return $errors;
 		}
 
-		$raw_pass = isset( $_POST['password'] ) ? sanitize_text_field( wp_unslash( $_POST['password'] ) ) : ( isset( $_POST['pass1'] ) ? sanitize_text_field( wp_unslash( $_POST['pass1'] ) ) : '' );
+		$raw_pass = '';
+		if ( isset( $_POST['password'] ) ) {
+			$raw_pass = (string) wp_unslash( $_POST['password'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a password must stay as typed.
+		} elseif ( isset( $_POST['pass1'] ) ) {
+			$raw_pass = (string) wp_unslash( $_POST['pass1'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a password must stay as typed.
+		}
 		$password = $raw_pass;
 
 		$result = $this->send_registration_otp( $username, $email, $password, $phone );
@@ -410,22 +448,29 @@ class KwtSMS_Registration_OTP_Gate {
 		// Write the pre-hashed password directly to avoid double-hashing.
 		// Do NOT call wp_set_password() here: it re-hashes the value.
 		global $wpdb;
-		$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-			$wpdb->users,
-			array(
-				'user_pass'           => $pending['password_hash'],
-				'user_activation_key' => '',
-			),
-			array( 'ID' => $user_id ),
-			array( '%s', '%s' ),
-			array( '%d' )
-		);
-		wp_cache_delete( $user_id, 'users' );
+		if ( '' === $pending['password_hash'] ) {
+			// Core's form asks for no password: email the link to set one.
+			wp_send_new_user_notifications( $user_id, 'user' );
+		} else {
+			$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+				$wpdb->users,
+				array(
+					'user_pass'           => $pending['password_hash'],
+					'user_activation_key' => '',
+				),
+				array( 'ID' => $user_id ),
+				array( '%s', '%s' ),
+				array( '%d' )
+			);
+			wp_cache_delete( $user_id, 'users' );
+		}
 
 		// Save verified phone to user meta.
 		update_user_meta( $user_id, 'kwtsms_phone', $phone );
 		// this phone just passed an SMS code, mark it verified.
 		KwtSMS_User_Meta::mark_phone_verified( $user_id, $phone );
+		// The phone is saved only now, after user_register has run.
+		do_action( 'kwtsms_phone_registered', $user_id );
 
 		// Log the user in immediately.
 		wp_set_current_user( $user_id );
@@ -501,7 +546,14 @@ class KwtSMS_Registration_OTP_Gate {
 		);
 
 		if ( is_wp_error( $send_result ) ) {
-			return $sms_error;
+			$outcome = KwtSMS_API::send_outcome( $send_result );
+			if ( 'wait' === $outcome ) {
+				return new WP_Error( 'sms_send_failed', __( 'The code was not sent yet. Please wait 15 seconds, then register again.', 'kwtsms' ) );
+			}
+			// No clear answer: the SMS may still arrive, so go on to the code page.
+			if ( 'unknown' !== $outcome ) {
+				return $sms_error;
+			}
 		}
 
 		// Mark this email as having an in-progress registration to prevent double-submit.
@@ -517,9 +569,10 @@ class KwtSMS_Registration_OTP_Gate {
 			array(
 				'username'      => $username,
 				'email'         => $email,
-				'password_hash' => wp_hash_password( $password ),
+				'password_hash' => '' === $password ? '' : wp_hash_password( $password ),
 				'phone'         => $phone,
 				'created'       => time(),
+				'unconfirmed'   => is_wp_error( $send_result ),
 			),
 			$ttl
 		);
@@ -576,8 +629,9 @@ class KwtSMS_Registration_OTP_Gate {
 
 		$form_action = add_query_arg(
 			array(
-				'action' => 'kwtsms_reg_otp',
-				'token'  => rawurlencode( $token ),
+				'action'            => 'kwtsms_reg_otp',
+				'token'             => rawurlencode( $token ),
+				'_kwtsms_reg_nonce' => wp_create_nonce( 'kwtsms_reg_redirect' ),
 			),
 			$login_url
 		);
@@ -604,7 +658,11 @@ class KwtSMS_Registration_OTP_Gate {
 	<div class="kwtsms-otp-box">
 		<h2 class="kwtsms-otp-title"><?php esc_html_e( 'Verify Your Phone Number', 'kwtsms' ); ?></h2>
 
-		<?php if ( ! empty( $masked ) ) : ?>
+		<?php if ( ! empty( $pending['unconfirmed'] ) ) : ?>
+		<p class="kwtsms-otp-desc">
+			<?php esc_html_e( 'We could not confirm that the code was sent. If it arrives, enter it. If not, register again in a few minutes.', 'kwtsms' ); ?>
+		</p>
+		<?php elseif ( ! empty( $masked ) ) : ?>
 		<p class="kwtsms-otp-desc">
 			<?php
 			printf(

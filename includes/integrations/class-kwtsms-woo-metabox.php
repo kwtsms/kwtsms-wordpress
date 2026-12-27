@@ -125,7 +125,14 @@ class KwtSMS_Woo_Metabox {
 				<?php foreach ( $order_sms_log as $entry ) : ?>
 					<div style="font-size:12px;margin:4px 0;padding:4px;background:var(--kwtsms-surface-alt,#f9f9f9);">
 						<span style="color:var(--kwtsms-text-soft-2,#666);"><?php echo esc_html( wp_date( 'M j, H:i', $entry['time'] ?? 0 ) ); ?></span>
-						<span class="<?php echo 'sent' === ( $entry['status'] ?? '' ) ? 'dashicons dashicons-yes' : 'dashicons dashicons-no'; ?>" style="font-size:14px;width:14px;height:14px;"></span>
+						<?php
+						$status_icon  = array(
+							'sent'        => 'dashicons-yes',
+							'unconfirmed' => 'dashicons-editor-help',
+						)[ $entry['status'] ?? '' ] ?? 'dashicons-no';
+						$status_title = KwtSMS_API::status_display( $entry['status'] ?? '' )[0];
+						?>
+						<span class="dashicons <?php echo esc_attr( $status_icon ); ?>" title="<?php echo esc_attr( $status_title ); ?>" style="font-size:14px;width:14px;height:14px;"></span>
 						<span><?php echo esc_html( mb_strimwidth( $entry['message'] ?? '', 0, 60, '...' ) ); ?></span>
 					</div>
 				<?php endforeach; ?>
@@ -229,7 +236,7 @@ class KwtSMS_Woo_Metabox {
 			return;
 		}
 
-		$normalized = KwtSMS_API::normalize_phone( $phone );
+		$normalized = KwtSMS_API::normalize_phone( KwtSMS_API::prepend_country_code_if_local( $phone, KwtSMS_API::get_default_dial_code() ) );
 		if ( is_wp_error( $normalized ) ) {
 			wp_send_json_error( array( 'message' => $normalized->get_error_message() ) );
 			return;

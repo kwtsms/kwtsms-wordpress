@@ -272,10 +272,10 @@ msgstr "يرجى إدخال رقم هاتف للاختبار أولاً."
 #: admin/class-kwtsms-admin.php:965
 msgid ""
 "Number is too short. Enter the country code followed by the full local "
-"number, e.g. 96512345678 (Kuwait: 965 + 8 digits)."
+"number, e.g. 965XXXXXXXX (Kuwait: 965 + 8 digits)."
 msgstr ""
 "الرقم قصير جداً. أدخل رمز الدولة متبوعاً بالرقم المحلي كاملاً، مثال: "
-"96512345678 (الكويت: 965 + 8 أرقام)."
+"965XXXXXXXX (الكويت: 965 + 8 أرقام)."
 
 #: admin/class-kwtsms-admin.php:966
 msgid ""
@@ -637,11 +637,11 @@ msgstr "سجّل أو اطلب اسم المرسل في kwtSMS ←"
 
 #: admin/views/page-gateway.php:200 admin/views/page-help.php:67
 msgid "Test Mode"
-msgstr "وضع الاختبار"
+msgstr "الإرسال التجريبي"
 
 #: admin/views/page-gateway.php:205
 msgid "Enable Test Mode"
-msgstr "تفعيل وضع الاختبار"
+msgstr "تفعيل الإرسال التجريبي"
 
 #. translators: %s: link to kwtSMS account dashboard
 #: admin/views/page-gateway.php:213
@@ -689,16 +689,12 @@ msgstr "اختبار البوابة"
 msgid "Test Phone Number"
 msgstr "رقم هاتف الاختبار"
 
-#: admin/views/page-gateway.php:331
-msgid "e.g. 96512345678"
-msgstr "مثال: 96512345678"
-
 #: admin/views/page-gateway.php:332
 msgid ""
 "Enter the full number with country code. e.g. Kuwait: 965 + 8 digits = "
-"96512345678 (11 digits total)."
+"965XXXXXXXX (11 digits total)."
 msgstr ""
-"أدخل الرقم كاملاً مع رمز الدولة. مثال: الكويت: 965 + 8 أرقام = 96512345678 "
+"أدخل الرقم كاملاً مع رمز الدولة. مثال: الكويت: 965 + 8 أرقام = 965XXXXXXXX "
 "(11 رقماً)."
 
 #: admin/views/page-gateway.php:335
@@ -1496,7 +1492,7 @@ msgid ""
 "delete the queued messages from the outbox queue."
 msgstr ""
 "لاسترداد نقاط الرسائل التجريبية، سجّل الدخول إلى حسابك في kwtSMS واحذف "
-"الرسائل من طابور الارسال."
+"الرسائل من طابور الإرسال."
 
 #: admin/views/page-help.php:214 admin/views/page-help.php:358
 msgid "kwtSMS Dashboard "
@@ -1983,7 +1979,7 @@ msgstr ""
 "ابحث عن إشعار \"kwtSMS في الإرسال التجريبي\" البرتقالي أعلى هذه الصفحة. إذا "
 "ظهر، فالرسائل تبقى في الطابور ولا تصل. انتقل إلى إعدادات البوابة وألغِ تحديد "
 "الإرسال التجريبي ثم احفظ. تُخصم النقاط حتى في الإرسال التجريبي، احذف الرسائل "
-"من طابور الارسال في حسابك في kwtSMS لاستردادها."
+"من طابور الإرسال في حسابك في kwtSMS لاستردادها."
 
 #: admin/views/page-help.php:356
 msgid "Verify your API credentials."
@@ -3248,6 +3244,7 @@ msgstr "الدور"
 msgid "Phone Number"
 msgstr "رقم الهاتف"
 
+#: admin/views/page-gateway.php:331
 #: admin/views/page-users-no-phone.php:200 includes/class-kwtsms-plugin.php:479
 #: includes/class-kwtsms-user-meta.php:281
 #: includes/integrations/class-kwtsms-woo-metabox.php:142
@@ -3293,8 +3290,8 @@ msgid "Please enter a phone number."
 msgstr "يرجى إدخال رقم هاتف."
 
 #: admin/views/page-users-no-phone.php:249
-msgid "Number too short. Include country code, e.g. 96512345678."
-msgstr "الرقم قصير جداً. أدخل رمز الدولة، مثال: 96512345678."
+msgid "Number too short. Include country code, e.g. 965XXXXXXXX."
+msgstr "الرقم قصير جداً. أدخل رمز الدولة، مثال: 965XXXXXXXX."
 
 #: includes/class-kwtsms-api.php:239
 msgid "SMS sending is disabled. Enable it in kwtSMS > General Settings."
@@ -3499,6 +3496,22 @@ msgstr "تم رفض الرسالة كرسالة مزعجة. يرجى التوا�
 #: includes/class-kwtsms-api.php:1826
 msgid "No SMS coverage configured. Please contact the site administrator."
 msgstr "لم تُضبط تغطية SMS. يرجى التواصل مع مدير الموقع."
+
+#: includes/class-kwtsms-api.php:1832
+msgid "The server connects through a blocked proxy or VPN. Please contact the site administrator."
+msgstr "الخادم يتصل عبر بروكسي أو VPN محظور. يرجى التواصل مع مدير الموقع."
+
+#: includes/class-kwtsms-api.php:1833
+msgid "Daily international SMS limit reached. Please try again later."
+msgstr "تم بلوغ الحد اليومي للرسائل الدولية. يرجى المحاولة لاحقاً."
+
+#: includes/class-kwtsms-api.php:1834
+msgid "Emoji are not supported in SMS messages. Please contact the site administrator."
+msgstr "الرموز التعبيرية غير مدعومة في رسائل SMS. يرجى التواصل مع مدير الموقع."
+
+#: includes/class-kwtsms-api.php:1828
+msgid "HTTPS required. Use https://www.kwtsms.com/API/ (HTTPS). Plain http is refused from 2027-01-01."
+msgstr "مطلوب HTTPS. استخدم https://www.kwtsms.com/API/ (HTTPS). لا يقبل الاتصال عبر http العادي من 2027-01-01."
 
 #. translators: %s: internal error code
 #: includes/class-kwtsms-api.php:1831
@@ -3837,10 +3850,10 @@ msgstr "قيمة الرمز المميز غير صالحة."
 #: includes/class-kwtsms-plugin.php:1043
 msgid ""
 "Phone number is too short. Enter the country code followed by the full local "
-"number, e.g. 96512345678 (Kuwait: 965 + 8 digits, 11 digits total)."
+"number, e.g. 965XXXXXXXX (Kuwait: 965 + 8 digits, 11 digits total)."
 msgstr ""
 "رقم الهاتف قصير جداً. أدخل رمز الدولة متبوعاً بالرقم المحلي كاملاً، مثال: "
-"96512345678 (الكويت: 965 + 8 أرقام، 11 رقماً)."
+"965XXXXXXXX (الكويت: 965 + 8 أرقام، 11 رقماً)."
 
 #: includes/class-kwtsms-registration-otp-gate.php:122
 msgid "Verification expired. Please register again."
@@ -4230,3 +4243,84 @@ msgstr "مراجعة الإعدادات"
 #: admin/class-kwtsms-admin.php
 msgid "Dismiss"
 msgstr "إخفاء"
+
+#: includes/class-kwtsms-api.php
+msgid "The send could not be confirmed. Check the SMS History or your kwtSMS account before sending again."
+msgstr "تعذّر تأكيد الإرسال. تحقق من سجل الرسائل أو حسابك في kwtSMS قبل الإرسال مرة أخرى."
+
+#: includes/class-kwtsms-api.php
+msgid "Unconfirmed"
+msgstr "غير مؤكدة"
+
+#: admin/class-kwtsms-admin.php
+msgid "unconfirmed"
+msgstr "غير مؤكدة"
+
+msgid "The code was not sent yet. Please wait 15 seconds, then press Resend code."
+msgstr "لم يتم إرسال الرمز بعد. انتظر 15 ثانية ثم اضغط على إعادة إرسال الرمز."
+
+msgid "The code was not sent yet. Please wait 15 seconds, then register again."
+msgstr "لم يتم إرسال الرمز بعد. انتظر 15 ثانية ثم سجّل مرة أخرى."
+
+msgid "The code was not sent yet. Please wait 15 seconds, then place the order again."
+msgstr "لم يتم إرسال الرمز بعد. انتظر 15 ثانية ثم أكمل الطلب مرة أخرى."
+
+msgid "We could not confirm that the code was sent. If it arrives, enter it above and place the order again."
+msgstr "لم نتمكن من التأكد من إرسال الرمز. إذا وصلك فأدخله أعلاه ثم أكمل الطلب مرة أخرى."
+
+msgid "When the code SMS cannot be sent"
+msgstr "عند تعذر إرسال رسالة الرمز"
+
+msgid "Decides what happens at login when the code SMS cannot be sent, for example with no SMS credits or when the gateway refuses the message. An admin email is sent when the balance is zero. When the gateway gives no answer, the code page is shown."
+msgstr "يحدد ما يحدث عند تسجيل الدخول إذا تعذر إرسال رسالة الرمز، مثلاً عند نفاد الرصيد أو رفض بوابة الإرسال للرسالة. يصل بريد إلكتروني إلى المدير عندما يكون الرصيد صفراً. وإذا لم ترد بوابة الإرسال تظهر صفحة إدخال الرمز."
+
+msgid "Users who require OTP cannot log in until the code SMS can be sent. This keeps OTP enforcement intact and makes the problem visible."
+msgstr "لا يستطيع المستخدمون المطلوب منهم رمز التحقق (OTP) تسجيل الدخول حتى يصبح إرسال رسالة الرمز ممكناً. يبقى التحقق مفروضاً وتكون المشكلة ظاهرة."
+
+msgid "Users log in with password alone while the code SMS cannot be sent. Choose this only if uninterrupted access is more important than 2FA enforcement."
+msgstr "يسجّل المستخدمون الدخول بكلمة المرور وحدها طالما تعذر إرسال رسالة الرمز. اختر هذا فقط إذا كان استمرار الدخول أهم من فرض التحقق بخطوتين (2FA)."
+
+msgid "Resend code"
+msgstr "إعادة إرسال الرمز"
+
+msgid "Could not resend. Please try again."
+msgstr "تعذرت إعادة الإرسال. حاول مرة أخرى."
+
+msgid "Network error. Please try again."
+msgstr "خطأ في الشبكة. حاول مرة أخرى."
+
+msgid "Please enter the verification code."
+msgstr "أدخل رمز التحقق."
+
+msgid "Save & Verify Credentials"
+msgstr "حفظ بيانات الدخول والتحقق منها"
+
+msgid "These users are required to verify via OTP. Until a phone is saved they cannot log in, or they log in without OTP if General Settings allows it."
+msgstr "هؤلاء المستخدمون مطلوب منهم رمز التحقق (OTP). لا يستطيعون تسجيل الدخول حتى يتم حفظ رقم هاتف، أو يدخلون بدون رمز التحقق إذا سمحت الإعدادات العامة بذلك."
+
+msgid "A user in a required role without a phone number cannot log in, or logs in without OTP if General Settings allows it."
+msgstr "المستخدم صاحب الدور المطلوب بدون رقم هاتف لا يستطيع تسجيل الدخول، أو يدخل بدون رمز التحقق (OTP) إذا سمحت الإعدادات العامة بذلك."
+
+msgid "The plugin sends OTP codes and SMS notifications to the phone number stored in each user's profile. A user in a required role with no phone number on file cannot log in, or logs in without OTP if General Settings allows it. No SMS is sent to that user."
+msgstr "ترسل الإضافة رموز التحقق (OTP) وإشعارات SMS إلى رقم الهاتف المحفوظ في ملف كل مستخدم. المستخدم صاحب الدور المطلوب بدون رقم هاتف لا يستطيع تسجيل الدخول، أو يدخل بدون رمز التحقق إذا سمحت الإعدادات العامة بذلك. ولا تُرسل إليه أي رسالة SMS."
+
+msgid "Go to Users in the admin, then look for the Phone Number column. Any user showing \"-\" or a blank value has no phone on file. In a required role they cannot log in until one is added, or log in without OTP if General Settings allows it."
+msgstr "انتقل إلى المستخدمين في لوحة التحكم ثم ابحث عن عمود رقم الهاتف. أي مستخدم تظهر عنده \"-\" أو قيمة فارغة ليس له رقم هاتف محفوظ. إذا كان دوره مطلوباً فلا يستطيع تسجيل الدخول حتى يُضاف رقم، أو يدخل بدون رمز التحقق (OTP) إذا سمحت الإعدادات العامة بذلك."
+
+msgid "We could not confirm that the code was sent. If it arrives, enter it. If not, press Resend code."
+msgstr "لم نتمكن من التأكد من إرسال الرمز. إذا وصلك فأدخله، وإلا فاضغط على إعادة إرسال الرمز."
+
+msgid "Enter the %d-digit code from the SMS. If no SMS arrives, wait at least 15 seconds, then press Resend code."
+msgstr "أدخل الرمز المكون من %d أرقام من رسالة SMS. إذا لم تصلك رسالة فانتظر 15 ثانية على الأقل ثم اضغط على إعادة إرسال الرمز."
+
+msgid "Users who require OTP cannot log in until the code SMS can be sent. This keeps OTP enforcement intact and makes the problem visible. An administrator who needs a code is locked out too; adding define( 'KWTSMS_OTP_DISABLED', true ) to wp-config.php restores access."
+msgstr "لا يستطيع المستخدمون المطلوب منهم رمز التحقق (OTP) تسجيل الدخول حتى يصبح إرسال رسالة الرمز ممكناً. يبقى التحقق مفروضاً وتكون المشكلة ظاهرة. والمدير المطلوب منه رمز يُمنع من الدخول أيضاً؛ لاستعادة الدخول أضف define( 'KWTSMS_OTP_DISABLED', true ) إلى ملف wp-config.php."
+
+msgid "We could not confirm that the code was sent. If it arrives, enter it. If not, register again in a few minutes."
+msgstr "لم نتمكن من التأكد من إرسال الرمز. إذا وصلك فأدخله، وإلا فسجّل مرة أخرى بعد بضع دقائق."
+
+msgid "To create an account, please register on the My Account page first, where your phone is verified by SMS, or place the order as a guest."
+msgstr "لإنشاء حساب، سجّل أولاً من صفحة حسابي حيث يتم التحقق من هاتفك عبر رسالة SMS، أو أكمل الطلب كزائر."
+
+msgid "At the WooCommerce checkout, Required creates an account only after the checkout code (WooCommerce page), and Optional asks for no code."
+msgstr "عند الدفع في WooCommerce: خيار إلزامي لا ينشئ الحساب إلا بعد إدخال رمز الدفع (صفحة WooCommerce)، وخيار اختياري لا يطلب رمزاً."

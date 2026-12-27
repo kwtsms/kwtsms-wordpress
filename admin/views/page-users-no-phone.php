@@ -105,7 +105,7 @@ $kwtsms_role_colors = array(
 		<?php if ( $kwtsms_user_count > 0 ) : ?>
 			<div class="kwtsms-unphone-summary-text">
 				<strong><?php esc_html_e( 'Users need a phone number', 'kwtsms' ); ?></strong>
-				<span><?php esc_html_e( 'These users are required to verify via OTP but will bypass it until a phone is saved.', 'kwtsms' ); ?></span>
+				<span><?php esc_html_e( 'These users are required to verify via OTP. Until a phone is saved they cannot log in, or they log in without OTP if General Settings allows it.', 'kwtsms' ); ?></span>
 			</div>
 		<?php else : ?>
 			<div class="kwtsms-unphone-summary-text">
@@ -246,7 +246,7 @@ wp_localize_script(
 			'save'         => __( 'Save', 'kwtsms' ),
 			'requestFail'  => __( 'Request failed. Try again.', 'kwtsms' ),
 			'enterPhone'   => __( 'Please enter a phone number.', 'kwtsms' ),
-			'tooShort'     => __( 'Number too short. Include country code, e.g. 96512345678.', 'kwtsms' ),
+			'tooShort'     => __( 'Number too short. Include country code, e.g. 965XXXXXXXX.', 'kwtsms' ),
 		),
 	)
 );

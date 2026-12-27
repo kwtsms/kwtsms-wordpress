@@ -172,7 +172,7 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 						<option value="optional" <?php selected( $kwtsms_registration_otp_gate, 'optional' ); ?>><?php esc_html_e( 'Optional (verify phone if provided)', 'kwtsms' ); ?></option>
 						<option value="required" <?php selected( $kwtsms_registration_otp_gate, 'required' ); ?>><?php esc_html_e( 'Required (phone and OTP mandatory)', 'kwtsms' ); ?></option>
 					</select>
-					<p class="description"><?php esc_html_e( 'Require OTP phone verification before creating a new user account. Works for standard WordPress registration and WooCommerce My Account registration.', 'kwtsms' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Require OTP phone verification before creating a new user account. Works for standard WordPress registration and WooCommerce My Account registration.', 'kwtsms' ); ?> <?php esc_html_e( 'At the WooCommerce checkout, Required creates an account only after the checkout code (WooCommerce page), and Optional asks for no code.', 'kwtsms' ); ?></p>
 				</td>
 			</tr>
 
@@ -425,16 +425,16 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 		<!-- ===== On Balance Failure ===== -->
 		<div class="kwtsms-settings-card">
 		<div class="kwtsms-settings-card-header">
-			<h3><span class="dashicons dashicons-warning"></span> <?php esc_html_e( 'On Balance Failure', 'kwtsms' ); ?></h3>
+			<h3><span class="dashicons dashicons-warning"></span> <?php esc_html_e( 'When the code SMS cannot be sent', 'kwtsms' ); ?></h3>
 		</div>
 		<div class="kwtsms-settings-card-body">
 		<p style="margin-top:-8px;color:var(--kwtsms-text-soft,#555);font-size:13px;">
-			<?php esc_html_e( 'Decides what happens when kwtSMS cannot send an OTP because your SMS credit balance is zero. An admin email is always sent when this condition is first detected.', 'kwtsms' ); ?>
+			<?php esc_html_e( 'Decides what happens at login when the code SMS cannot be sent, for example with no SMS credits or when the gateway refuses the message. An admin email is sent when the balance is zero. When the gateway gives no answer, the code page is shown.', 'kwtsms' ); ?>
 		</p>
 		<table class="form-table" role="presentation">
 
 			<tr>
-				<th scope="row"><?php esc_html_e( 'When credits run out', 'kwtsms' ); ?></th>
+				<th scope="row"><?php esc_html_e( 'When the code SMS cannot be sent', 'kwtsms' ); ?></th>
 				<td>
 					<fieldset>
 						<label style="display:block;margin-bottom:10px;">
@@ -442,7 +442,7 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 								<?php checked( $kwtsms_balance_failure_mode, 'block' ); ?> />
 							<strong><?php esc_html_e( 'Block logins (Recommended)', 'kwtsms' ); ?></strong>
 							<p class="description" style="margin-left:24px;">
-								<?php esc_html_e( 'Users who require OTP cannot log in until the account is recharged. This keeps OTP enforcement intact and makes the outage visible.', 'kwtsms' ); ?>
+								<?php esc_html_e( 'Users who require OTP cannot log in until the code SMS can be sent. This keeps OTP enforcement intact and makes the problem visible. An administrator who needs a code is locked out too; adding define( \'KWTSMS_OTP_DISABLED\', true ) to wp-config.php restores access.', 'kwtsms' ); ?>
 							</p>
 						</label>
 						<label style="display:block;">
@@ -450,7 +450,7 @@ foreach ( $kwtsms_all_countries as $kwtsms_cc ) {
 								<?php checked( $kwtsms_balance_failure_mode, 'allow' ); ?> />
 							<?php esc_html_e( 'Allow login without OTP (password only)', 'kwtsms' ); ?>
 							<p class="description" style="margin-left:24px;color:var(--kwtsms-danger-2,#d63638);">
-								<?php esc_html_e( 'Users bypass OTP and log in with password alone until credits are restored. Choose this only if uninterrupted access is more important than 2FA enforcement.', 'kwtsms' ); ?>
+								<?php esc_html_e( 'Users log in with password alone while the code SMS cannot be sent. Choose this only if uninterrupted access is more important than 2FA enforcement.', 'kwtsms' ); ?>
 							</p>
 						</label>
 					</fieldset>

@@ -188,8 +188,9 @@ function kwtsms_attempt_result_label( $result ) {
 				<td style="max-width:400px;word-break:break-word;"><?php echo esc_html( $kwtsms_entry['message'] ?? '' ); ?></td>
 				<td><?php echo esc_html( $kwtsms_entry['phone'] ?? '' ); ?></td>
 				<td><?php echo esc_html( $kwtsms_entry['type'] ?? '' ); ?></td>
-				<td style="color:<?php echo 'sent' === ( $kwtsms_entry['status'] ?? '' ) ? 'var(--kwtsms-ok-2,#46b450)' : 'var(--kwtsms-danger,#dc3232)'; ?>;">
-					<?php echo 'sent' === ( $kwtsms_entry['status'] ?? '' ) ? esc_html__( 'Sent', 'kwtsms' ) : esc_html__( 'Failed', 'kwtsms' ); ?>
+				<?php list( $kwtsms_status_label, $kwtsms_status_color ) = KwtSMS_API::status_display( $kwtsms_entry['status'] ?? '' ); ?>
+				<td style="color:<?php echo esc_attr( $kwtsms_status_color ); ?>;">
+					<?php echo esc_html( $kwtsms_status_label ); ?>
 				</td>
 				<td>
 					<?php

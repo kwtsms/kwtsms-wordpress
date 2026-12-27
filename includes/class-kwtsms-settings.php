@@ -150,6 +150,8 @@ class KwtSMS_Settings {
 				'en'      => '{site_name}: Payment for your order #{order_id} failed. Please try again.',
 				'ar'      => 'موقع {site_name}: فشل دفع طلبك رقم #{order_id}. يرجى المحاولة مرة أخرى.',
 			),
+			// Templates for non-core order statuses, keyed by status slug: slug => array( enabled, en, ar ).
+			'woo_custom_status_tpl'     => array(),
 			'woo_admin_phone'           => '',
 			'woo_notify_admin_statuses' => array(),
 			// D1: Stock & inventory alerts (to admin phone).

@@ -194,7 +194,7 @@ $kwtsms_content_dir = basename( dirname( $kwtsms_upload_dir['basedir'] ) );
 			<li>
 				<strong><?php esc_html_e( 'Add phone numbers to user profiles', 'kwtsms' ); ?></strong><br>
 				<?php esc_html_e( 'Each user must have a phone number in their profile (Users  Edit User  Phone Number).', 'kwtsms' ); ?>
-				<span style="color:var(--kwtsms-danger-2,#d63638);font-weight:600;"><?php esc_html_e( 'Without a phone number, 2FA is skipped for that user.', 'kwtsms' ); ?></span>
+				<span style="color:var(--kwtsms-danger-2,#d63638);font-weight:600;"><?php esc_html_e( 'A user in a required role without a phone number cannot log in, or logs in without OTP if General Settings allows it.', 'kwtsms' ); ?></span>
 			</li>
 			<li>
 				<strong><?php esc_html_e( 'Send a test SMS', 'kwtsms' ); ?></strong><br>
@@ -276,7 +276,7 @@ $kwtsms_content_dir = basename( dirname( $kwtsms_upload_dir['basedir'] ) );
 		<!-- ===== Collecting Phone Numbers ===== -->
 		<h2><?php esc_html_e( 'How to Collect Phone Numbers from Users', 'kwtsms' ); ?></h2>
 		<p>
-			<?php esc_html_e( 'The plugin sends OTP codes and SMS notifications to the phone number stored in each user\'s profile. Without a phone number on file, 2FA is silently bypassed and no SMS is ever sent to that user.', 'kwtsms' ); ?>
+			<?php esc_html_e( 'The plugin sends OTP codes and SMS notifications to the phone number stored in each user\'s profile. A user in a required role with no phone number on file cannot log in, or logs in without OTP if General Settings allows it. No SMS is sent to that user.', 'kwtsms' ); ?>
 			<span style="color:var(--kwtsms-danger-2,#d63638);font-weight:600;"><?php esc_html_e( 'Make sure every user has a phone number before enabling 2FA.', 'kwtsms' ); ?></span>
 		</p>
 		<p><?php esc_html_e( 'Choose the collection method that matches how your users join your site:', 'kwtsms' ); ?></p>
@@ -311,7 +311,7 @@ $kwtsms_content_dir = basename( dirname( $kwtsms_upload_dir['basedir'] ) );
 
 		<div style="background:var(--kwtsms-info-bg,#e7f5ff);border-left:4px solid var(--kwtsms-info-border,#72aee6);padding:14px 18px;border-radius:0 4px 4px 0;margin-bottom:24px;font-size:14px;">
 			<strong><?php esc_html_e( 'Tip: Check who is missing a phone number', 'kwtsms' ); ?></strong><br>
-			<?php esc_html_e( 'Go to Users in the admin, then look for the Phone Number column. Any user showing "-" or a blank value has no phone on file and will bypass 2FA until one is added.', 'kwtsms' ); ?>
+			<?php esc_html_e( 'Go to Users in the admin, then look for the Phone Number column. Any user showing "-" or a blank value has no phone on file. In a required role they cannot log in until one is added, or log in without OTP if General Settings allows it.', 'kwtsms' ); ?>
 			<a href="<?php echo esc_url( admin_url( 'users.php' ) ); ?>"><?php esc_html_e( 'View all users ', 'kwtsms' ); ?></a>
 		</div>
 
