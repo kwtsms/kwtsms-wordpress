@@ -410,9 +410,17 @@ class KwtSMS_Plugin {
 		}
 
 		$transient_key = 'kwtsms_form_otp_' . $token;
-		$data          = get_transient( $transient_key );
+
+		// One check at a time per code, so parallel guesses cannot pass the limit.
+		$lock = $this->otp->lock( $transient_key );
+		if ( null === $lock ) {
+			wp_send_json_error( array( 'message' => __( 'Incorrect code. Please try again.', 'kwtsms' ) ) );
+			return;
+		}
+		$data = get_transient( $transient_key );
 
 		if ( ! is_array( $data ) ) {
+			$this->otp->unlock( $lock );
 			wp_send_json_error( array( 'message' => __( 'Session expired. Please request a new code.', 'kwtsms' ) ) );
 			return;
 		}
@@ -421,6 +429,7 @@ class KwtSMS_Plugin {
 		$attempts = (int) ( $data['attempts'] ?? 0 );
 		if ( $attempts >= 5 ) {
 			delete_transient( $transient_key );
+			$this->otp->unlock( $lock );
 			wp_send_json_error( array( 'message' => __( 'Too many incorrect attempts. Please request a new code.', 'kwtsms' ) ) );
 			return;
 		}
@@ -430,6 +439,7 @@ class KwtSMS_Plugin {
 			// Wrong code: increment attempt counter and persist.
 			$data['attempts'] = $attempts + 1;
 			set_transient( $transient_key, $data, 900 );
+			$this->otp->unlock( $lock );
 			wp_send_json_error( array( 'message' => __( 'Incorrect code. Please try again.', 'kwtsms' ) ) );
 			return;
 		}
@@ -437,6 +447,7 @@ class KwtSMS_Plugin {
 		// Mark as verified; keep the transient alive for the form submission check.
 		$data['verified'] = true;
 		set_transient( $transient_key, $data, 900 );
+		$this->otp->unlock( $lock );
 
 		wp_send_json_success( array( 'message' => __( 'Phone number verified successfully.', 'kwtsms' ) ) );
 	}

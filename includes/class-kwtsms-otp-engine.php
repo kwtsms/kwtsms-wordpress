@@ -145,6 +145,30 @@ class KwtSMS_OTP_Engine {
 	 * @return string One of: 'valid' | 'invalid' | 'expired' | 'max_attempts' | 'not_found'
 	 */
 	public function verify( $identifier, $submitted, $action = 'login', $user_id = null, $phone = '' ) {
+		// One check at a time per code: parallel guesses cannot pass the limit, and a code works one time.
+		$lock = $this->lock( $this->transient_key( $identifier ) );
+		if ( null === $lock ) {
+			return 'invalid';
+		}
+		try {
+			return $this->check_code( $identifier, $submitted, $action, $user_id, $phone );
+		} finally {
+			$this->unlock( $lock );
+		}
+	}
+
+	/**
+	 * Compare a submitted code with the stored one and count the try. Runs under the lock of verify().
+	 *
+	 * @param int|string $identifier User ID or phone.
+	 * @param string     $submitted  The code typed by the user.
+	 * @param string     $action     Action context for the log.
+	 * @param int|null   $user_id    User ID for the log.
+	 * @param string     $phone      Phone for the log.
+	 *
+	 * @return string 'valid', 'invalid', 'expired' or 'max_attempts'.
+	 */
+	private function check_code( $identifier, $submitted, $action, $user_id, $phone ) {
 		$key  = $this->transient_key( $identifier );
 		$data = get_transient( $key );
 		$ip   = $this->get_client_ip();
@@ -368,7 +392,7 @@ class KwtSMS_OTP_Engine {
 	 * @return string|null Lock name ('' when the database has no locks), or null
 	 *                     when another request kept it for 5 seconds.
 	 */
-	private function lock( string $key ) {
+	public function lock( string $key ) {
 		global $wpdb;
 		if ( ! is_object( $wpdb ) || ! method_exists( $wpdb, 'get_var' ) ) {
 			return '';
@@ -396,7 +420,7 @@ class KwtSMS_OTP_Engine {
 	 *
 	 * @param string $name Lock name; '' does nothing.
 	 */
-	private function unlock( string $name ): void {
+	public function unlock( string $name ): void {
 		global $wpdb;
 		if ( '' !== $name ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a lock cannot be cached.
