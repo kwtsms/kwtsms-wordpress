@@ -147,9 +147,7 @@ class KwtSMS_Reset_OTP {
 
 		// Send SMS only if outside the send-cooldown (prevents double-send on double-click/race).
 		// Cooldown is set BEFORE sending so concurrent requests see the lock immediately.
-		if ( ! $this->plugin->otp->is_send_cooldown_active( $user_id, 'reset' ) ) {
-			$this->plugin->otp->set_send_cooldown( $user_id, 'reset' );
-
+		if ( $this->plugin->otp->claim_send_cooldown( $user_id, 'reset' ) ) {
 			$otp_code = $this->plugin->otp->generate( $user_id, 'reset' );
 			$message  = $this->plugin->otp->build_message( $otp_code, 'reset_otp' );
 			$started  = microtime( true );
