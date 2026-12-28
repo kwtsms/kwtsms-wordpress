@@ -795,7 +795,7 @@ class KwtSMS_Plugin {
 				);
 				return;
 			}
-			if ( $this->otp->is_send_cooldown_active( $otp_id, $otp_action ) ) {
+			if ( ! $this->otp->claim_send_cooldown( $otp_id, $otp_action ) ) {
 				wp_send_json_error(
 					array(
 						'message'  => __( 'Please wait before requesting another code.', 'kwtsms' ),
@@ -807,7 +807,6 @@ class KwtSMS_Plugin {
 			$this->api->write_debug_log( 'passwordless', 'Resend not sent: no account has this phone number' );
 			$this->otp->generate( $otp_id, $otp_action ); // Code is discarded on purpose.
 			$this->otp->pause_like_send();
-			$this->otp->set_send_cooldown( $otp_id, $otp_action );
 			wp_send_json_success(
 				array(
 					'message'  => __( 'A new code has been sent to your phone.', 'kwtsms' ),
@@ -868,7 +867,7 @@ class KwtSMS_Plugin {
 
 		// Server-side send-cooldown guard: prevents rapid-fire resend requests even
 		// if the client-side countdown is bypassed (e.g. via direct AJAX call).
-		if ( $this->otp->is_send_cooldown_active( $user_id, $otp_action ) ) {
+		if ( ! $this->otp->claim_send_cooldown( $user_id, $otp_action ) ) {
 			wp_send_json_error(
 				array(
 					'message'  => __( 'Please wait before requesting another code.', 'kwtsms' ),
@@ -889,6 +888,7 @@ class KwtSMS_Plugin {
 		);
 
 		if ( is_wp_error( $result ) ) {
+			$this->otp->clear_send_cooldown( $user_id, $otp_action );
 			$wait = 'wait' === KwtSMS_API::send_outcome( $result );
 			wp_send_json_error(
 				array(
@@ -899,7 +899,6 @@ class KwtSMS_Plugin {
 			return;
 		}
 
-		$this->otp->set_send_cooldown( $user_id, $otp_action );
 		if ( isset( $partial['notice'] ) ) {
 			unset( $partial['notice'] );
 			set_transient( $transient_key, $partial, 15 * MINUTE_IN_SECONDS );

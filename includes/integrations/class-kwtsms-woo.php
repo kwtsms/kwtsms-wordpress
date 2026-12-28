@@ -601,7 +601,7 @@ class KwtSMS_Woo {
 			$checkout_id = 'checkout_' . $token;
 
 			// Send SMS only if outside the send-cooldown (prevents double-send on double-click).
-			if ( ! $this->plugin->otp->is_send_cooldown_active( $checkout_id ) ) {
+			if ( $this->plugin->otp->claim_send_cooldown( $checkout_id ) ) {
 				// checkout uses its own template; when an admin disables it, fall back to login_otp so
 				// the store keeps phone verification.
 				$tpl_id  = $this->plugin->settings->get( 'templates.checkout_otp.enabled', 1 ) ? 'checkout_otp' : 'login_otp';
@@ -613,13 +613,16 @@ class KwtSMS_Woo {
 					'checkout'
 				);
 				$outcome = is_wp_error( $result ) ? KwtSMS_API::send_outcome( $result ) : '';
+				if ( '' !== $outcome && 'unknown' !== $outcome ) {
+					// Nothing was sent: allow a new send at once.
+					$this->plugin->otp->clear_send_cooldown( $checkout_id );
+				}
 				if ( 'wait' === $outcome ) {
 					return __( 'The code was not sent yet. Please wait 15 seconds, then place the order again.', 'kwtsms' );
 				}
 				if ( '' !== $outcome && 'unknown' !== $outcome ) {
 					return $result->get_error_message();
 				}
-				$this->plugin->otp->set_send_cooldown( $checkout_id );
 				if ( 'unknown' === $outcome ) {
 					// The SMS may still arrive: keep the code usable.
 					set_transient( $transient_key . '_pending', $normalized, 15 * MINUTE_IN_SECONDS );
