@@ -4,7 +4,7 @@ Tags: sms, otp, authentication, woocommerce, login
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.7.0
+Stable tag: 3.8.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -200,6 +200,11 @@ International sending is disabled by default on kwtSMS accounts. Log in to your 
 
 == Changelog ==
 
+= 3.8.0 =
+* New: a notice on the kwtSMS pages when kwtSMS refuses the saved API username or API password.
+* Change: the checkout waits at most 5 seconds for kwtSMS when the service does not answer.
+* Bug fixes.
+
 = 3.7.0 =
 * New: order SMS is sent in the customer's language (WPML, Polylang, or the customer's profile language).
 * New: SMS for custom order statuses added by other plugins, off by default, with English and Arabic templates.
@@ -306,6 +311,9 @@ International sending is disabled by default on kwtSMS accounts. Log in to your 
 * Initial public release.
 
 == Upgrade Notice ==
+
+= 3.8.0 =
+The checkout waits at most 5 seconds when kwtSMS does not answer. Bug fixes.
 
 = 3.7.0 =
 Bug fixes, update recommended. One-time codes in old SMS History entries are masked once and cannot be read again.
