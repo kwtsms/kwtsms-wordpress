@@ -2,8 +2,6 @@
 /**
  * Uninstall routine for kwtSMS: OTP & SMS Notifications.
  *
- * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
- *
  * @package KwtSMS_OTP
  */
 
