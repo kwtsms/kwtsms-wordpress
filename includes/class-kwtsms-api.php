@@ -189,6 +189,11 @@ class KwtSMS_API {
 	 * @return array{msg_id: string, balance_after: float|null}|array{sent: int, failed: int, unconfirmed?: int, total: int, batches: array, balance_after: float|null, errors: array}|WP_Error
 	 */
 	/**
+	 * Option that keeps the hash of a login refused by kwtSMS.
+	 */
+	const LOGIN_REFUSED_OPTION = 'kwtsms_login_refused';
+
+	/**
 	 * Maximum SMS pages allowed per message (kwtsms API limit).
 	 *
 	 * @var int
@@ -355,7 +360,7 @@ class KwtSMS_API {
 			$err = new WP_Error(
 				'kwtsms_message_too_long',
 				/* translators: 1: number of pages, 2: max pages allowed */
-				sprintf( __( 'Message is too long (%1$d SMS pages). Maximum is %2$d pages. Shorten the message or split it into multiple sends.', 'kwtsms' ), $pages, self::MAX_SMS_PAGES )
+				sprintf( __( 'Message is too long (SMS parts: %1$d, maximum: %2$d). Shorten the message or split it into multiple sends.', 'kwtsms' ), $pages, self::MAX_SMS_PAGES )
 			);
 			$this->write_debug_log( 'send()', "ABORT: message too long ({$pages} pages, max " . self::MAX_SMS_PAGES . ')' );
 			return $err;
@@ -1912,7 +1917,6 @@ class KwtSMS_API {
 			'ERR002' => __( 'Gateway configuration error. Please contact the site administrator.', 'kwtsms' ),
 			'ERR003' => __( 'Gateway authentication failed. Please contact the site administrator.', 'kwtsms' ),
 			'ERR004' => __( 'SMS gateway is not enabled on this account. Please contact the site administrator.', 'kwtsms' ),
-			'ERR005' => __( 'SMS gateway account is suspended. Please contact the site administrator.', 'kwtsms' ),
 			'ERR006' => __( 'Phone number is not valid for SMS delivery.', 'kwtsms' ),
 			'ERR007' => __( 'Too many recipients. Please try again.', 'kwtsms' ),
 			'ERR008' => __( 'The configured sender ID is not allowed. Please contact the site administrator.', 'kwtsms' ),
@@ -1937,7 +1941,6 @@ class KwtSMS_API {
 			'ERR031' => __( 'Message was rejected due to policy violations. Please contact the site administrator.', 'kwtsms' ),
 			'ERR032' => __( 'Message was rejected as spam. Please contact the site administrator.', 'kwtsms' ),
 			'ERR033' => __( 'No SMS coverage configured. Please contact the site administrator.', 'kwtsms' ),
-			'ERR034' => __( 'The server connects through a blocked proxy or VPN. Please contact the site administrator.', 'kwtsms' ),
 			'ERR035' => __( 'Daily international SMS limit reached. Please try again later.', 'kwtsms' ),
 			'ERR036' => __( 'Emoji are not supported in SMS messages. Please contact the site administrator.', 'kwtsms' ),
 			// The API refuses plain http.
@@ -1952,6 +1955,25 @@ class KwtSMS_API {
 	// =========================================================================
 	// Private HTTP layer
 	// =========================================================================
+
+	/**
+	 * True when kwtSMS refused this username and password (ERR003) at the last answer.
+	 *
+	 * @return bool
+	 */
+	public function login_refused() {
+		$saved = get_option( self::LOGIN_REFUSED_OPTION, '' );
+		return is_string( $saved ) && '' !== $saved && hash_equals( $saved, $this->login_hash() );
+	}
+
+	/**
+	 * Keyed hash of the login, so a new login clears the notice and no password is stored.
+	 *
+	 * @return string
+	 */
+	private function login_hash() {
+		return wp_hash( $this->username . '|' . $this->password );
+	}
 
 	/**
 	 * The User-Agent token this plugin sends: "kwtsms-wordpress/<version>".
@@ -2076,6 +2098,9 @@ class KwtSMS_API {
 		if ( isset( $data['result'] ) && 'ERROR' === $data['result'] ) {
 			$error_code  = $data['code'] ?? 'UNKNOWN';
 			$description = $data['description'] ?? '';
+			if ( 'ERR003' === $error_code ) {
+				update_option( self::LOGIN_REFUSED_OPTION, $this->login_hash() );
+			}
 			$this->write_debug_log(
 				"request({$endpoint})",
 				"API ERROR: code={$error_code} description={$description}. This usually means wrong credentials, no Sender ID, or no credits."
@@ -2091,6 +2116,11 @@ class KwtSMS_API {
 		}
 
 		$this->write_debug_log( "request({$endpoint})", 'SUCCESS result=' . wp_json_encode( $data ) );
+		// A good answer means the login works again.
+		if ( 'OK' === ( $data['result'] ?? '' ) && $this->login_refused() ) {
+			delete_option( self::LOGIN_REFUSED_OPTION );
+		}
+
 		return $data;
 	}
 
