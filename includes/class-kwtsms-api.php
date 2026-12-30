@@ -36,6 +36,51 @@ class KwtSMS_API {
 	const TIMEOUT = 15;
 
 	/**
+	 * Timeout in seconds while a shopper waits for the page, for example in the checkout.
+	 *
+	 * @var int
+	 */
+	const SHOPPER_TIMEOUT = 5;
+
+	/**
+	 * Seconds without a new call for a shopper after kwtSMS did not answer.
+	 *
+	 * @var int
+	 */
+	const SILENT_SECONDS = 60;
+
+	/**
+	 * Message types that are sent while a shopper or visitor waits for something else.
+	 * Login codes are not here: the visitor waits for the SMS itself.
+	 *
+	 * @var string[]
+	 */
+	const SHOPPER_TYPES = array(
+		'woo_order',
+		'woo_admin',
+		'woo_instant_order',
+		'woo_vendor',
+		'woo_stock',
+		'back_in_stock',
+		'admin_alert',
+		'welcome',
+	);
+
+	/**
+	 * Time of the last call in this process that kwtSMS did not answer.
+	 *
+	 * @var int
+	 */
+	private static $silent_since = 0;
+
+	/**
+	 * Whether the current send() must not keep a shopper waiting.
+	 *
+	 * @var bool
+	 */
+	private $shopper_waits = false;
+
+	/**
 	 * Context metadata passed from send() to append_sms_history() calls.
 	 *
 	 * Set before each send() call, reset after. Allows callers to attach
@@ -189,6 +234,11 @@ class KwtSMS_API {
 	 * @return array{msg_id: string, balance_after: float|null}|array{sent: int, failed: int, unconfirmed?: int, total: int, batches: array, balance_after: float|null, errors: array}|WP_Error
 	 */
 	/**
+	 * Option that keeps the hash of a login refused by kwtSMS.
+	 */
+	const LOGIN_REFUSED_OPTION = 'kwtsms_login_refused';
+
+	/**
 	 * Maximum SMS pages allowed per message (kwtsms API limit).
 	 *
 	 * @var int
@@ -238,6 +288,27 @@ class KwtSMS_API {
 	 * @return array|WP_Error Result array or WP_Error on failure.
 	 */
 	public function send( $phones, $sender_id, $message, $type = 'login', $context = array() ) {
+		$this->shopper_waits = in_array( $type, self::SHOPPER_TYPES, true )
+			&& ! wp_doing_cron() && ! ( defined( 'WP_CLI' ) && WP_CLI );
+		try {
+			return $this->send_now( $phones, $sender_id, $message, $type, $context );
+		} finally {
+			$this->shopper_waits = false;
+		}
+	}
+
+	/**
+	 * The send itself. Same parameters and result as send().
+	 *
+	 * @param string|string[] $phones    One phone number or an array of numbers.
+	 * @param string          $sender_id Sender ID approved in your kwtSMS account.
+	 * @param string          $message   Plain-text message to send.
+	 * @param string          $type      Message type for the send log.
+	 * @param array           $context   Metadata passed to append_sms_history.
+	 *
+	 * @return array|WP_Error Result array or WP_Error on failure.
+	 */
+	private function send_now( $phones, $sender_id, $message, $type, $context ) {
 		self::$send_context = $context;
 		$single_mode        = ! is_array( $phones );
 
@@ -355,7 +426,7 @@ class KwtSMS_API {
 			$err = new WP_Error(
 				'kwtsms_message_too_long',
 				/* translators: 1: number of pages, 2: max pages allowed */
-				sprintf( __( 'Message is too long (%1$d SMS pages). Maximum is %2$d pages. Shorten the message or split it into multiple sends.', 'kwtsms' ), $pages, self::MAX_SMS_PAGES )
+				sprintf( __( 'Message is too long (SMS parts: %1$d, maximum: %2$d). Shorten the message or split it into multiple sends.', 'kwtsms' ), $pages, self::MAX_SMS_PAGES )
 			);
 			$this->write_debug_log( 'send()', "ABORT: message too long ({$pages} pages, max " . self::MAX_SMS_PAGES . ')' );
 			return $err;
@@ -599,7 +670,7 @@ class KwtSMS_API {
 						$type,
 						'',
 						$sender_id,
-						'unconfirmed' === $status ? array(
+						in_array( $response->get_error_code(), array( 'kwtsms_unconfirmed', 'kwtsms_not_tried' ), true ) ? array(
 							'ok'      => false,
 							'code'    => '',
 							'message' => $response->get_error_message(),
@@ -788,6 +859,11 @@ class KwtSMS_API {
 
 		// ── Step 1: Check timestamp, refresh if stale ────────────────────────
 		$is_stale = ( null === $updated_at ) || ( ( time() - (int) $updated_at ) > DAY_IN_SECONDS );
+
+		// A shopper waits for one call only: the send updates the saved balance too.
+		if ( $this->shopper_waits && ( ! isset( $gw['balance_available'] ) || (float) $gw['balance_available'] > 0 ) ) {
+			return true;
+		}
 
 		if ( $is_stale && false === get_transient( 'kwtsms_balance_refresh_tried' ) ) {
 			// After a refresh try, the next one waits 15 minutes, so a failing refresh does not call the balance API on every send.
@@ -1912,7 +1988,6 @@ class KwtSMS_API {
 			'ERR002' => __( 'Gateway configuration error. Please contact the site administrator.', 'kwtsms' ),
 			'ERR003' => __( 'Gateway authentication failed. Please contact the site administrator.', 'kwtsms' ),
 			'ERR004' => __( 'SMS gateway is not enabled on this account. Please contact the site administrator.', 'kwtsms' ),
-			'ERR005' => __( 'SMS gateway account is suspended. Please contact the site administrator.', 'kwtsms' ),
 			'ERR006' => __( 'Phone number is not valid for SMS delivery.', 'kwtsms' ),
 			'ERR007' => __( 'Too many recipients. Please try again.', 'kwtsms' ),
 			'ERR008' => __( 'The configured sender ID is not allowed. Please contact the site administrator.', 'kwtsms' ),
@@ -1937,7 +2012,6 @@ class KwtSMS_API {
 			'ERR031' => __( 'Message was rejected due to policy violations. Please contact the site administrator.', 'kwtsms' ),
 			'ERR032' => __( 'Message was rejected as spam. Please contact the site administrator.', 'kwtsms' ),
 			'ERR033' => __( 'No SMS coverage configured. Please contact the site administrator.', 'kwtsms' ),
-			'ERR034' => __( 'The server connects through a blocked proxy or VPN. Please contact the site administrator.', 'kwtsms' ),
 			'ERR035' => __( 'Daily international SMS limit reached. Please try again later.', 'kwtsms' ),
 			'ERR036' => __( 'Emoji are not supported in SMS messages. Please contact the site administrator.', 'kwtsms' ),
 			// The API refuses plain http.
@@ -1952,6 +2026,25 @@ class KwtSMS_API {
 	// =========================================================================
 	// Private HTTP layer
 	// =========================================================================
+
+	/**
+	 * True when kwtSMS refused this username and password (ERR003) at the last answer.
+	 *
+	 * @return bool
+	 */
+	public function login_refused() {
+		$saved = get_option( self::LOGIN_REFUSED_OPTION, '' );
+		return is_string( $saved ) && '' !== $saved && hash_equals( $saved, $this->login_hash() );
+	}
+
+	/**
+	 * Keyed hash of the login, so a new login clears the notice and no password is stored.
+	 *
+	 * @return string
+	 */
+	private function login_hash() {
+		return wp_hash( $this->username . '|' . $this->password );
+	}
 
 	/**
 	 * The User-Agent token this plugin sends: "kwtsms-wordpress/<version>".
@@ -1997,6 +2090,14 @@ class KwtSMS_API {
 			return $err;
 		}
 
+		if ( $this->shopper_waits && time() - self::$silent_since < self::SILENT_SECONDS ) {
+			$this->write_debug_log( "request({$endpoint})", 'SKIP: kwtSMS did not answer the call before' );
+			return new WP_Error(
+				'kwtsms_not_tried',
+				__( 'Not sent: kwtSMS did not answer the call before.', 'kwtsms' )
+			);
+		}
+
 		// Credentials go in the body, never in the URL.
 		$body = array_merge(
 			array(
@@ -2015,7 +2116,7 @@ class KwtSMS_API {
 		$response = wp_remote_post(
 			$url,
 			array(
-				'timeout'     => self::TIMEOUT,
+				'timeout'     => $this->shopper_waits ? self::SHOPPER_TIMEOUT : self::TIMEOUT,
 				// user-agent identifies the plugin and its version to kwtSMS (keys realigned for WPCS).
 				'headers'     => array(
 					'Content-Type' => 'application/json',
@@ -2031,6 +2132,8 @@ class KwtSMS_API {
 		);
 
 		$is_send = 'send/' === $endpoint;
+
+		self::$silent_since = is_wp_error( $response ) ? time() : 0;
 
 		if ( is_wp_error( $response ) ) {
 			// For a send, only a failure before the connection proves nothing was sent.
@@ -2076,6 +2179,9 @@ class KwtSMS_API {
 		if ( isset( $data['result'] ) && 'ERROR' === $data['result'] ) {
 			$error_code  = $data['code'] ?? 'UNKNOWN';
 			$description = $data['description'] ?? '';
+			if ( 'ERR003' === $error_code ) {
+				update_option( self::LOGIN_REFUSED_OPTION, $this->login_hash() );
+			}
 			$this->write_debug_log(
 				"request({$endpoint})",
 				"API ERROR: code={$error_code} description={$description}. This usually means wrong credentials, no Sender ID, or no credits."
@@ -2091,6 +2197,11 @@ class KwtSMS_API {
 		}
 
 		$this->write_debug_log( "request({$endpoint})", 'SUCCESS result=' . wp_json_encode( $data ) );
+		// A good answer means the login works again.
+		if ( 'OK' === ( $data['result'] ?? '' ) && $this->login_refused() ) {
+			delete_option( self::LOGIN_REFUSED_OPTION );
+		}
+
 		return $data;
 	}
 
@@ -2158,6 +2269,7 @@ class KwtSMS_API {
 			'no_balance'               => 'refused',
 			'country_not_allowed'      => 'refused',
 			'kwtsms_sms_disabled'      => 'refused',
+			'kwtsms_not_tried'         => 'refused',
 			'kwtsms_missing_message'   => 'refused',
 			'kwtsms_message_too_long'  => 'refused',
 			'kwtsms_missing_phone'     => 'refused',

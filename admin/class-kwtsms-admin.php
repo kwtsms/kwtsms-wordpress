@@ -985,7 +985,7 @@ class KwtSMS_Admin {
 					'sending'            => __( 'Sending...', 'kwtsms' ),
 					'sent'               => __( 'Test SMS sent! Check your phone.', 'kwtsms' ),
 					'characters'         => __( 'characters', 'kwtsms' ),
-					'smsPages'           => __( 'SMS page(s)', 'kwtsms' ),
+					'smsPages'           => __( 'SMS parts:', 'kwtsms' ),
 					'usernameIsPhone'    => __( 'This looks like a phone number. Your API Username must be your kwtSMS account username, not a phone number. Sign up at kwtsms.com to obtain API credentials.', 'kwtsms' ),
 					'loadingCoverage'    => __( 'Loading coverage...', 'kwtsms' ),
 					'coverageError'      => __( 'Could not load coverage data.', 'kwtsms' ),
@@ -1155,6 +1155,14 @@ class KwtSMS_Admin {
 				esc_html__( "Don't have a kwtSMS account?", 'kwtsms' ),
 				esc_url( 'https://www.kwtsms.com/signup' ),
 				esc_html__( 'Sign up for free', 'kwtsms' )
+			);
+		} elseif ( $this->plugin->api->login_refused() ) {
+			printf(
+				'<div class="notice notice-error inline"><p><strong>%s</strong> %s <a href="%s">%s</a></p></div>',
+				esc_html__( 'kwtSMS:', 'kwtsms' ),
+				esc_html__( 'kwtSMS refused the saved API username or API password. No SMS is sent. Click Logout on the Gateway page, then log in again.', 'kwtsms' ),
+				esc_url( admin_url( 'admin.php?page=kwtsms-otp-gateway' ) ),
+				esc_html__( 'Open the Gateway page', 'kwtsms' )
 			);
 		}
 
@@ -1680,7 +1688,11 @@ class KwtSMS_Admin {
 			</p>
 			<?php endif; ?>
 
-			<?php if ( $connected && null !== $balance_avail ) : ?>
+			<?php if ( $connected && $this->plugin->api->login_refused() ) : ?>
+			<p style="color:var(--kwtsms-danger,#dc3232);margin:0 0 10px;">
+				<?php esc_html_e( 'kwtSMS refused the saved API username or API password. No SMS is sent. Click Logout on the Gateway page, then log in again.', 'kwtsms' ); ?>
+			</p>
+			<?php elseif ( $connected && null !== $balance_avail ) : ?>
 			<p style="margin:0 0 10px;">
 				<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--kwtsms-ok-2,#46b450);margin-right:5px;vertical-align:middle;"></span>
 				<strong><?php esc_html_e( 'Balance:', 'kwtsms' ); ?></strong>

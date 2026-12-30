@@ -235,15 +235,36 @@ class KwtSMS_Woo {
 			$order->get_billing_first_name() . ' ' . $order->get_billing_last_name()
 		);
 
+		$lang = KwtSMS_Order_Language::resolve( $order );
 		$vars = array(
 			'{site_name}'     => $site_name,
 			'{order_id}'      => $order_id,
 			'{total}'         => $total,
 			'{customer_name}' => $customer_name,
-			'{order_status}'  => wc_get_order_status_name( $status ),
+			'{order_status}'  => self::status_name( $status, $lang ),
 		);
 
-		return $this->render_order_template( $status, $vars, KwtSMS_Order_Language::resolve( $order ) );
+		return $this->render_order_template( $status, $vars, $lang );
+	}
+
+	/**
+	 * Status name in the language of the SMS, not of the person or job that changed the order.
+	 *
+	 * @param string $status Status slug.
+	 * @param string $lang   'ar' or 'en'.
+	 *
+	 * @return string Status name; the current language when the SMS language is not installed.
+	 */
+	private static function status_name( $status, $lang ) {
+		$switched = false;
+		if ( KwtSMS_Order_Language::to_template_lang( determine_locale() ) !== $lang ) {
+			$switched = switch_to_locale( 'ar' === $lang ? 'ar' : 'en_US' );
+		}
+		$name = wc_get_order_status_name( $status );
+		if ( $switched ) {
+			restore_previous_locale();
+		}
+		return $name;
 	}
 
 	/**
@@ -601,7 +622,7 @@ class KwtSMS_Woo {
 			$checkout_id = 'checkout_' . $token;
 
 			// Send SMS only if outside the send-cooldown (prevents double-send on double-click).
-			if ( ! $this->plugin->otp->is_send_cooldown_active( $checkout_id ) ) {
+			if ( $this->plugin->otp->claim_send_cooldown( $checkout_id ) ) {
 				// checkout uses its own template; when an admin disables it, fall back to login_otp so
 				// the store keeps phone verification.
 				$tpl_id  = $this->plugin->settings->get( 'templates.checkout_otp.enabled', 1 ) ? 'checkout_otp' : 'login_otp';
@@ -613,13 +634,16 @@ class KwtSMS_Woo {
 					'checkout'
 				);
 				$outcome = is_wp_error( $result ) ? KwtSMS_API::send_outcome( $result ) : '';
+				if ( '' !== $outcome && 'unknown' !== $outcome ) {
+					// Nothing was sent: allow a new send at once.
+					$this->plugin->otp->clear_send_cooldown( $checkout_id );
+				}
 				if ( 'wait' === $outcome ) {
 					return __( 'The code was not sent yet. Please wait 15 seconds, then place the order again.', 'kwtsms' );
 				}
 				if ( '' !== $outcome && 'unknown' !== $outcome ) {
 					return $result->get_error_message();
 				}
-				$this->plugin->otp->set_send_cooldown( $checkout_id );
 				if ( 'unknown' === $outcome ) {
 					// The SMS may still arrive: keep the code usable.
 					set_transient( $transient_key . '_pending', $normalized, 15 * MINUTE_IN_SECONDS );

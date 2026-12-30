@@ -120,12 +120,14 @@ $kwtsms__api_codes = array( 'OK', 'ERROR', 'ERR', 'FAIL', 'FAILED', 'NULL', 'NON
 								<?php esc_html_e( 'Logout', 'kwtsms' ); ?>
 							</button>
 							<span id="kwtsms-login-status" style="font-size:13px;font-weight:600;" aria-live="polite">
+								<?php if ( ! $this->plugin->api->login_refused() ) : ?>
 								<span style="color:var(--kwtsms-ok-2,#46b450);">&#x2713; 
-								<?php
-								/* translators: %s: API username */
-								printf( esc_html__( 'Connected as %s', 'kwtsms' ), esc_html( $kwtsms_gateway['api_username'] ) );
-								?>
+									<?php
+									/* translators: %s: API username */
+									printf( esc_html__( 'Connected as %s', 'kwtsms' ), esc_html( $kwtsms_gateway['api_username'] ) );
+									?>
 								</span>
+								<?php endif; ?>
 							</span>
 						</div>
 						<p class="description kwtsms-reload-hint"><?php esc_html_e( 'Fetches latest Sender IDs, coverage, and balance from your kwtSMS account.', 'kwtsms' ); ?></p>

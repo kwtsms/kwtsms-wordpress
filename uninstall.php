@@ -2,8 +2,6 @@
 /**
  * Uninstall routine for kwtSMS: OTP & SMS Notifications.
  *
- * banned dash/quote characters replaced with ASCII (SMS cost, project rule)
- *
  * @package KwtSMS_OTP
  */
 
@@ -62,6 +60,7 @@ delete_metadata( 'user', 0, 'kwtsms_phone_verified', '', true );
 // stricter-login notice dismissal and its site flag.
 delete_metadata( 'user', 0, 'kwtsms_strict_notice_dismissed', '', true );
 delete_option( 'kwtsms_otp_strict_notice' );
+delete_option( 'kwtsms_login_refused' );
 delete_option( 'kwtsms_otp_history_masked' );
 
 // -------------------------------------------------------------------------

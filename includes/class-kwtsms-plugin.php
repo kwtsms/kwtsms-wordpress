@@ -410,9 +410,17 @@ class KwtSMS_Plugin {
 		}
 
 		$transient_key = 'kwtsms_form_otp_' . $token;
-		$data          = get_transient( $transient_key );
+
+		// One check at a time per code, so parallel guesses cannot pass the limit.
+		$lock = $this->otp->lock( $transient_key );
+		if ( null === $lock ) {
+			wp_send_json_error( array( 'message' => __( 'Incorrect code. Please try again.', 'kwtsms' ) ) );
+			return;
+		}
+		$data = get_transient( $transient_key );
 
 		if ( ! is_array( $data ) ) {
+			$this->otp->unlock( $lock );
 			wp_send_json_error( array( 'message' => __( 'Session expired. Please request a new code.', 'kwtsms' ) ) );
 			return;
 		}
@@ -421,6 +429,7 @@ class KwtSMS_Plugin {
 		$attempts = (int) ( $data['attempts'] ?? 0 );
 		if ( $attempts >= 5 ) {
 			delete_transient( $transient_key );
+			$this->otp->unlock( $lock );
 			wp_send_json_error( array( 'message' => __( 'Too many incorrect attempts. Please request a new code.', 'kwtsms' ) ) );
 			return;
 		}
@@ -430,6 +439,7 @@ class KwtSMS_Plugin {
 			// Wrong code: increment attempt counter and persist.
 			$data['attempts'] = $attempts + 1;
 			set_transient( $transient_key, $data, 900 );
+			$this->otp->unlock( $lock );
 			wp_send_json_error( array( 'message' => __( 'Incorrect code. Please try again.', 'kwtsms' ) ) );
 			return;
 		}
@@ -437,6 +447,7 @@ class KwtSMS_Plugin {
 		// Mark as verified; keep the transient alive for the form submission check.
 		$data['verified'] = true;
 		set_transient( $transient_key, $data, 900 );
+		$this->otp->unlock( $lock );
 
 		wp_send_json_success( array( 'message' => __( 'Phone number verified successfully.', 'kwtsms' ) ) );
 	}
@@ -795,7 +806,7 @@ class KwtSMS_Plugin {
 				);
 				return;
 			}
-			if ( $this->otp->is_send_cooldown_active( $otp_id, $otp_action ) ) {
+			if ( ! $this->otp->claim_send_cooldown( $otp_id, $otp_action ) ) {
 				wp_send_json_error(
 					array(
 						'message'  => __( 'Please wait before requesting another code.', 'kwtsms' ),
@@ -807,7 +818,6 @@ class KwtSMS_Plugin {
 			$this->api->write_debug_log( 'passwordless', 'Resend not sent: no account has this phone number' );
 			$this->otp->generate( $otp_id, $otp_action ); // Code is discarded on purpose.
 			$this->otp->pause_like_send();
-			$this->otp->set_send_cooldown( $otp_id, $otp_action );
 			wp_send_json_success(
 				array(
 					'message'  => __( 'A new code has been sent to your phone.', 'kwtsms' ),
@@ -868,7 +878,7 @@ class KwtSMS_Plugin {
 
 		// Server-side send-cooldown guard: prevents rapid-fire resend requests even
 		// if the client-side countdown is bypassed (e.g. via direct AJAX call).
-		if ( $this->otp->is_send_cooldown_active( $user_id, $otp_action ) ) {
+		if ( ! $this->otp->claim_send_cooldown( $user_id, $otp_action ) ) {
 			wp_send_json_error(
 				array(
 					'message'  => __( 'Please wait before requesting another code.', 'kwtsms' ),
@@ -889,6 +899,7 @@ class KwtSMS_Plugin {
 		);
 
 		if ( is_wp_error( $result ) ) {
+			$this->otp->clear_send_cooldown( $user_id, $otp_action );
 			$wait = 'wait' === KwtSMS_API::send_outcome( $result );
 			wp_send_json_error(
 				array(
@@ -899,7 +910,6 @@ class KwtSMS_Plugin {
 			return;
 		}
 
-		$this->otp->set_send_cooldown( $user_id, $otp_action );
 		if ( isset( $partial['notice'] ) ) {
 			unset( $partial['notice'] );
 			set_transient( $transient_key, $partial, 15 * MINUTE_IN_SECONDS );

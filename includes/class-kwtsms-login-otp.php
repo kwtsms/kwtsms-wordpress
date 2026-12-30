@@ -183,9 +183,7 @@ class KwtSMS_Login_OTP {
 
 		// Send SMS only if outside the send-cooldown (prevents double-send on double-click/race).
 		// Cooldown is set BEFORE sending so concurrent requests see the lock immediately.
-		if ( ! $this->plugin->otp->is_send_cooldown_active( $user->ID, 'login' ) ) {
-			$this->plugin->otp->set_send_cooldown( $user->ID, 'login' );
-
+		if ( $this->plugin->otp->claim_send_cooldown( $user->ID, 'login' ) ) {
 			// Generate OTP: reuses existing valid code if one was sent recently.
 			$otp_code = $this->plugin->otp->generate( $user->ID, 'login' );
 			$message  = $this->plugin->otp->build_message( $otp_code, 'login_otp' );
@@ -642,9 +640,7 @@ class KwtSMS_Login_OTP {
 
 		// Send SMS only if outside the send-cooldown (prevents double-send on double-click/race).
 		// Cooldown is set BEFORE sending so concurrent requests see the lock immediately.
-		if ( ! $this->plugin->otp->is_send_cooldown_active( $user_id, 'passwordless' ) ) {
-			$this->plugin->otp->set_send_cooldown( $user_id, 'passwordless' );
-
+		if ( $this->plugin->otp->claim_send_cooldown( $user_id, 'passwordless' ) ) {
 			$otp_code = $this->plugin->otp->generate( $user_id, 'passwordless' );
 			$message  = $this->plugin->otp->build_message( $otp_code, 'login_otp' );
 			$started  = microtime( true );

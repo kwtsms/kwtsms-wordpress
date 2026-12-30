@@ -145,6 +145,30 @@ class KwtSMS_OTP_Engine {
 	 * @return string One of: 'valid' | 'invalid' | 'expired' | 'max_attempts' | 'not_found'
 	 */
 	public function verify( $identifier, $submitted, $action = 'login', $user_id = null, $phone = '' ) {
+		// One check at a time per code: parallel guesses cannot pass the limit, and a code works one time.
+		$lock = $this->lock( $this->transient_key( $identifier ) );
+		if ( null === $lock ) {
+			return 'invalid';
+		}
+		try {
+			return $this->check_code( $identifier, $submitted, $action, $user_id, $phone );
+		} finally {
+			$this->unlock( $lock );
+		}
+	}
+
+	/**
+	 * Compare a submitted code with the stored one and count the try. Runs under the lock of verify().
+	 *
+	 * @param int|string $identifier User ID or phone.
+	 * @param string     $submitted  The code typed by the user.
+	 * @param string     $action     Action context for the log.
+	 * @param int|null   $user_id    User ID for the log.
+	 * @param string     $phone      Phone for the log.
+	 *
+	 * @return string 'valid', 'invalid', 'expired' or 'max_attempts'.
+	 */
+	private function check_code( $identifier, $submitted, $action, $user_id, $phone ) {
 		$key  = $this->transient_key( $identifier );
 		$data = get_transient( $key );
 		$ip   = $this->get_client_ip();
@@ -335,6 +359,76 @@ class KwtSMS_OTP_Engine {
 	}
 
 	/**
+	 * Start the send cooldown, if it is not running yet.
+	 *
+	 * Checks and sets in one step under a lock: of several requests in the same
+	 * moment only one gets true and may send.
+	 *
+	 * @param int|string $identifier User ID or phone.
+	 * @param string     $action     Action context ('login'|'reset'|'passwordless'|'checkout'|'').
+	 *
+	 * @return bool True if the caller may send now, false inside the cooldown.
+	 */
+	public function claim_send_cooldown( $identifier, string $action = '' ): bool {
+		$key  = $this->cooldown_key( $identifier, $action );
+		$lock = $this->lock( $key );
+		if ( null === $lock ) {
+			return false;
+		}
+		$free = ! $this->is_send_cooldown_active( $identifier, $action );
+		if ( $free ) {
+			$this->set_send_cooldown( $identifier, $action );
+		}
+		$this->unlock( $lock );
+		return $free;
+	}
+
+	/**
+	 * Take the database lock of one counter, so that parallel requests read and
+	 * write it one after the other.
+	 *
+	 * @param string $key Transient key of the counter.
+	 *
+	 * @return string|null Lock name ('' when the database has no locks), or null
+	 *                     when another request kept it for 5 seconds.
+	 */
+	public function lock( string $key ) {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || ! method_exists( $wpdb, 'get_var' ) ) {
+			return '';
+		}
+		$name = 'kwtsms_' . md5( $wpdb->prefix . $key );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a lock cannot be cached.
+		$got = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $name ) );
+		if ( null === $got ) {
+			return '';
+		}
+		if ( ! wp_using_ext_object_cache() ) {
+			// Read the counter again from the database, not from this request's memory.
+			wp_cache_delete( '_transient_' . $key, 'options' );
+			wp_cache_delete( '_transient_timeout_' . $key, 'options' );
+			wp_cache_delete( 'notoptions', 'options' );
+		}
+		if ( 1 !== (int) $got ) {
+			return null;
+		}
+		return $name;
+	}
+
+	/**
+	 * Release a lock taken with lock().
+	 *
+	 * @param string $name Lock name; '' does nothing.
+	 */
+	public function unlock( string $name ): void {
+		global $wpdb;
+		if ( '' !== $name ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a lock cannot be cached.
+			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $name ) );
+		}
+	}
+
+	/**
 	 * Record that an OTP SMS was just sent to this identifier.
 	 *
 	 * Sets a SEND_COOLDOWN-second transient so that is_send_cooldown_active()
@@ -484,14 +578,12 @@ class KwtSMS_OTP_Engine {
 		}
 
 		// Within send-cooldown: OTP was dispatched recently; skip re-send.
-		if ( $this->is_send_cooldown_active( $identifier, $action ) ) {
+		if ( ! $this->claim_send_cooldown( $identifier, $action ) ) {
 			return 'cooldown';
 		}
 
 		$otp_code = $this->generate( $identifier, $action );
 		$message  = $this->build_message( $otp_code, $template_id );
-
-		$this->set_send_cooldown( $identifier, $action );
 
 		return array(
 			'otp_code' => $otp_code,
@@ -792,6 +884,27 @@ class KwtSMS_OTP_Engine {
 	 *              False if not limited.
 	 */
 	private function is_rate_limited_sliding( string $key, int $max, int $window, bool $record = true ): bool {
+		$lock = $this->lock( $key );
+		if ( null === $lock ) {
+			return true;
+		}
+		$limited = $this->count_in_window( $key, $max, $window, $record );
+		$this->unlock( $lock );
+		return $limited;
+	}
+
+	/**
+	 * Read, check and write one counter. Call it only from is_rate_limited_sliding(),
+	 * which holds the lock.
+	 *
+	 * @param string $key    Transient key.
+	 * @param int    $max    Requests allowed in the window.
+	 * @param int    $window Window in seconds.
+	 * @param bool   $record Whether to count this request.
+	 *
+	 * @return bool True if the limit is reached.
+	 */
+	private function count_in_window( string $key, int $max, int $window, bool $record ): bool {
 		$data = get_transient( $key );
 		$data = is_array( $data ) ? $data : array();
 		$now  = time();
